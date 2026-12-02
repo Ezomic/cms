@@ -1,15 +1,15 @@
 <?php
 
 return [
-    'meta_title' => 'Freelance Laravel-ontwikkelaar Enschede | Robbin Thijssen',
-    'meta_description' => 'Laravel-ontwikkelaar nodig in Enschede of Twente? Ik bouw, upgrade en onderhoud Laravel- en Vue.js-applicaties, op locatie of remote. Offerte na een gesprek.',
-    'breadcrumb' => 'Laravel-ontwikkelaar in Enschede',
-    'footer_link' => 'Laravel-ontwikkelaar in Enschede',
-    'home_link' => 'Freelance Laravel-ontwikkelaar in Enschede →',
+    'meta_title' => 'App- en Laravel-ontwikkelaar in Enschede | Robbin Thijssen',
+    'meta_description' => 'App- of softwareontwikkelaar nodig in Enschede, Twente of Overijssel? Ik bouw en onderhoud web-apps in Laravel en Vue.js, op locatie of remote.',
+    'breadcrumb' => 'App- en Laravel-ontwikkelaar in Enschede',
+    'footer_link' => 'App- en Laravel-ontwikkelaar in Enschede',
+    'home_link' => 'Freelance app- en Laravel-ontwikkelaar in Enschede →',
 
-    'hero_eyebrow' => 'Laravel-ontwikkelaar · Enschede',
-    'hero_headline' => 'Freelance Laravel-ontwikkelaar in Enschede en Twente.',
-    'hero_lead' => 'Ik ontwerp, bouw en onderhoud webapplicaties in Laravel en Vue.js voor bedrijven in Enschede, Hengelo, Almelo en de rest van Twente. Op locatie waar dat helpt, anders remote, ook voor opdrachtgevers elders in Nederland. Met AI-assistenten staat er van idee tot werkende proof of concept binnen enkele dagen iets om te beoordelen, door mij gereviewd en getest. Wil je een proof of concept laten bouwen? Dan beginnen we daar.',
+    'hero_eyebrow' => 'App- en softwareontwikkelaar · Enschede',
+    'hero_headline' => 'Freelance app- en Laravel-ontwikkelaar in Enschede en Twente.',
+    'hero_lead' => 'Ik ontwerp, bouw en onderhoud apps en webapplicaties in Laravel en Vue.js, ook als web-app die op elke telefoon werkt, voor bedrijven in Enschede, Hengelo, Almelo, de rest van Twente en Overijssel. Op locatie waar dat helpt, anders remote, ook voor opdrachtgevers elders in Nederland. Met AI-assistenten staat er van idee tot werkende proof of concept binnen enkele dagen iets om te beoordelen, door mij gereviewd en getest. Wil je een proof of concept laten bouwen? Dan beginnen we daar.',
     'hero_primary' => 'Start een project →',
     'hero_secondary' => 'Bekijk case studies',
 
@@ -71,7 +71,7 @@ return [
     'where_headline' => 'Enschede, Twente en de rest van Nederland.',
     'where_p1' => 'Ik werk vanuit Enschede, dus een afspraak in Hengelo, Almelo of elders in Twente is een korte rit. Wil je een Laravel-ontwikkelaar die af en toe aan tafel zit, dan kom ik op locatie langs als dat helpt. Voor projecten verder weg werk ik remote, overal in Nederland en de EU.',
     'where_p2' => 'Planning, wekelijkse updates en een staging-link werken op afstand net zo goed als aan één tafel. Een kick-off, workshop of een paar dagen naast je team op jouw kantoor regel ik graag als dat helpt.',
-    'where_places' => ['Enschede', 'Hengelo', 'Almelo', 'Twente', 'Nederland', 'Remote'],
+    'where_places' => ['Enschede', 'Hengelo', 'Almelo', 'Twente', 'Overijssel', 'Nederland', 'Remote'],
 
     'details_label' => 'Bedrijfsgegevens',
     'details_headline' => 'Wie je inhuurt.',

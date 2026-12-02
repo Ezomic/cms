@@ -1,15 +1,15 @@
 <?php
 
 return [
-    'meta_title' => 'Freelance Laravel developer in Enschede | Robbin Thijssen',
-    'meta_description' => 'Need a Laravel developer in Enschede or Twente? I build, upgrade and maintain Laravel and Vue.js applications, on site or remote. Quote after a short call.',
-    'breadcrumb' => 'Laravel developer in Enschede',
-    'footer_link' => 'Laravel developer in Enschede',
-    'home_link' => 'Freelance Laravel developer in Enschede →',
+    'meta_title' => 'App and Laravel developer in Enschede | Robbin Thijssen',
+    'meta_description' => 'Need an app or software developer in Enschede, Twente or Overijssel? I build and maintain web apps in Laravel and Vue.js, on site or remote.',
+    'breadcrumb' => 'App and Laravel developer in Enschede',
+    'footer_link' => 'App and Laravel developer in Enschede',
+    'home_link' => 'Freelance app and Laravel developer in Enschede →',
 
-    'hero_eyebrow' => 'Laravel developer · Enschede',
-    'hero_headline' => 'Freelance Laravel developer in Enschede and Twente.',
-    'hero_lead' => 'I design, build and maintain Laravel and Vue.js web applications for companies in Enschede, Hengelo, Almelo and across Twente. On site when it helps, otherwise remote. I work with AI assistants: from idea to a working proof of concept within days, reviewed and tested by me.',
+    'hero_eyebrow' => 'App and software developer · Enschede',
+    'hero_headline' => 'Freelance app and Laravel developer in Enschede and Twente.',
+    'hero_lead' => 'I design, build and maintain apps and web applications in Laravel and Vue.js, including web apps that work on any phone, for companies in Enschede, Hengelo, Almelo, across Twente and Overijssel. On site when it helps, otherwise remote. I work with AI assistants: from idea to a working proof of concept within days, reviewed and tested by me.',
     'hero_primary' => 'Start a project →',
     'hero_secondary' => 'See case studies',
 
@@ -71,7 +71,7 @@ return [
     'where_headline' => 'Enschede, Twente and the rest of the Netherlands.',
     'where_p1' => 'I work from Enschede, so a meeting in Hengelo, Almelo or anywhere else in Twente is a short drive, and I can work on site when that helps. For projects further away I work remotely, anywhere in the Netherlands and the EU.',
     'where_p2' => 'Planning, weekly check-ins and a staging link you can follow work the same from a distance as they do across one table. A kick-off, a workshop or a few days alongside your team at your office is easy to arrange when it helps.',
-    'where_places' => ['Enschede', 'Hengelo', 'Almelo', 'Twente', 'The Netherlands', 'Remote'],
+    'where_places' => ['Enschede', 'Hengelo', 'Almelo', 'Twente', 'Overijssel', 'The Netherlands', 'Remote'],
 
     'details_label' => 'Business details',
     'details_headline' => 'Who you would hire.',
