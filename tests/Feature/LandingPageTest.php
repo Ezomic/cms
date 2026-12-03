@@ -49,10 +49,10 @@ class LandingPageTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('<html lang="en">', false);
-        $response->assertSee('<title>Freelance Laravel developer in Enschede | Robbin Thijssen</title>', false);
+        $response->assertSee('<title>App and Laravel developer in Enschede | Robbin Thijssen</title>', false);
         $response->assertSee('<link rel="canonical" href="'.route('landing.enschede').'">', false);
         $response->assertSee('<meta property="og:image" content="'.route('og.home').'">', false);
-        $response->assertSee('<h1>Freelance Laravel developer in Enschede and Twente.</h1>', false);
+        $response->assertSee('<h1>Freelance app and Laravel developer in Enschede and Twente.</h1>', false);
         $response->assertSee('Hengelo');
         $response->assertSee('Almelo');
         $response->assertSee('Twente');
@@ -64,10 +64,10 @@ class LandingPageTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('<html lang="nl">', false);
-        $response->assertSee('<title>Freelance Laravel-ontwikkelaar Enschede | Robbin Thijssen</title>', false);
+        $response->assertSee('<title>App- en Laravel-ontwikkelaar in Enschede | Robbin Thijssen</title>', false);
         $response->assertSee('<link rel="canonical" href="'.route('nl.landing.enschede').'">', false);
         $response->assertSee('<meta property="og:locale" content="nl_NL">', false);
-        $response->assertSee('<h1>Freelance Laravel-ontwikkelaar in Enschede en Twente.</h1>', false);
+        $response->assertSee('<h1>Freelance app- en Laravel-ontwikkelaar in Enschede en Twente.</h1>', false);
     }
 
     public function test_the_address_block_shows_only_facts_from_the_profile(): void
