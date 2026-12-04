@@ -13,6 +13,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 
 class HomeController extends Controller
 {
@@ -193,6 +194,13 @@ class HomeController extends Controller
             ->values();
     }
 
+    /**
+     * The rendered PDF is cached per locale next to a fingerprint of what it
+     * was rendered from, so only a content or template change pays for dompdf.
+     * One key per locale, overwritten in place, so no stale copies pile up.
+     * Base64 for the same reason as the OG images: the MySQL cache store
+     * rejects raw binary.
+     */
     public function cv(): Response
     {
         $profile = Profile::current();
@@ -205,7 +213,42 @@ class HomeController extends Controller
             'outcome' => $p->localizedOutcome(),
         ]);
 
-        $pdf = Pdf::loadView('cv', compact('profile', 'skills', 'projects'))
+        $locale = app()->getLocale();
+        $fingerprint = hash('sha256', (string) json_encode([
+            $profile->toArray(),
+            $skills,
+            $projects,
+            @filemtime(resource_path('views/cv.blade.php')),
+            @filemtime(lang_path("{$locale}/cv.php")),
+        ]));
+
+        $cacheKey = "cv.pdf.{$locale}";
+        $cached = Cache::get($cacheKey);
+
+        if (is_array($cached) && ($cached['fingerprint'] ?? null) === $fingerprint && is_string($cached['pdf'] ?? null)) {
+            $output = base64_decode($cached['pdf']);
+        } else {
+            $output = $this->renderCv(['profile' => $profile, 'skills' => $skills, 'projects' => $projects]);
+            Cache::forever($cacheKey, ['fingerprint' => $fingerprint, 'pdf' => base64_encode($output)]);
+        }
+
+        // Locale suffix so a Dutch CV downloaded next to the English one does
+        // not silently overwrite it in the reader's downloads folder.
+        $suffix = $locale === 'nl' ? '-cv-nl.pdf' : '-cv.pdf';
+        $filename = str($profile->name)->slug()->append($suffix)->toString();
+
+        return response($output, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $filename),
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function renderCv(array $data): string
+    {
+        $pdf = Pdf::loadView('cv', $data)
             ->setPaper('a4');
 
         $fontMetrics = $pdf->getDomPDF()->getFontMetrics();
@@ -218,12 +261,7 @@ class HomeController extends Controller
             497, 812, 'Page {PAGE_NUM} of {PAGE_COUNT}', $fontMetrics->getFont('Inter', 'normal') ?? 'serif', 8, [0.66, 0.66, 0.66]
         );
 
-        // Locale suffix so a Dutch CV downloaded next to the English one does
-        // not silently overwrite it in the reader's downloads folder.
-        $suffix = app()->getLocale() === 'nl' ? '-cv-nl.pdf' : '-cv.pdf';
-        $filename = str($profile->name)->slug()->append($suffix)->toString();
-
-        return $pdf->download($filename);
+        return $pdf->output();
     }
 
     public function project(Project $project): View

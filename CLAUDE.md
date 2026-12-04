@@ -81,7 +81,7 @@ never fires on merge to `main`.
 | `GET /docs` | `docs` | `HomeController@docs` | Client-facing "Working with me" page |
 | `GET /laravel-developer-enschede` | `landing.enschede` | `LandingController@enschede` | SEO landing page (CMS-135). Dutch twin is `GET /nl/laravel-ontwikkelaar-enschede` (`nl.landing.enschede`): different slug per language, so registered by hand outside `$publicRoutes` |
 | `GET /freelance-golang-developer` (and `-python-`, `-csharp-dotnet-`, `/software-developer-for-agencies`, `/mvp-developer-for-startups`, `/custom-software-for-small-business`, `/linux-server-setup-and-self-hosting`) | `landing.go`, `.python`, `.dotnet`, `.agencies`, `.founders`, `.smallbusiness`, `.linux` | `LandingController@page` | Keyword and audience landing pages (CMS-146, CMS-149, CMS-152), one data-driven action. Slugs, proof links and copy date live in `App\Support\LandingPages`, one route pair per entry, looped in `routes/web.php`. Dutch twins have their own slugs (`/nl/freelance-go-ontwikkelaar`, ...) |
-| `GET /cv.pdf` | `cv` | `HomeController@cv` | Streams PDF via dompdf |
+| `GET /cv.pdf` | `cv` | `HomeController@cv` | dompdf, cached per locale (CMS-157); `throttle:cv` (10/min per IP) |
 | `GET /og/home.png` | `og.home` | `OgImageController@home` | PHP GD 1200×630 OG image |
 | `GET /og/work/{project:slug}.png` | `og.project` | `OgImageController@project` | Per-project OG image |
 | `GET /sitemap.xml` | `sitemap` | `SitemapController` | Projects and tags, both locales, with hreflang alternates |
@@ -263,6 +263,10 @@ the cache in `Tests\TestCase::setUp()`.
 OG images are cached forever under `og.home.{updated_at_ts}` and `og.project.{id}.{updated_at_ts}`.
 Stale keys are orphaned rather than evicted, do not flush the entire cache table to clear them in
 production; use `og:prune-cache`.
+
+The CV PDF is cached under `cv.pdf.{en,nl}` as `{fingerprint, pdf}` (base64). The fingerprint hashes
+the profile, skills, published projects and the mtimes of `cv.blade.php` and `lang/{locale}/cv.php`,
+so any content or template change re-renders on the next request and overwrites the same key.
 
 ### i18n
 
