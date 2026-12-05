@@ -6,11 +6,47 @@ use App\Models\Profile;
 use App\Models\Project;
 use App\Models\Skill;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class CvTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_cv_is_served_from_the_cache_until_its_content_changes(): void
+    {
+        $skill = Skill::create(['category' => 'Backend', 'name' => 'Laravel', 'sort_order' => 0]);
+
+        $this->get('/cv.pdf')->assertOk();
+
+        $cached = Cache::get('cv.pdf.en');
+        $this->assertIsArray($cached);
+        Cache::forever('cv.pdf.en', [...$cached, 'pdf' => base64_encode('served from cache')]);
+
+        $this->assertSame('served from cache', $this->get('/cv.pdf')->assertOk()->getContent());
+
+        $skill->update(['name' => 'Laravel 13']);
+
+        $this->assertStringStartsWith('%PDF', (string) $this->get('/cv.pdf')->assertOk()->getContent());
+    }
+
+    public function test_each_locale_caches_its_own_cv(): void
+    {
+        $this->get('/cv.pdf')->assertOk();
+        $this->get('/nl/cv.pdf')->assertOk()->assertHeader('content-disposition');
+
+        $this->assertTrue(Cache::has('cv.pdf.en'));
+        $this->assertTrue(Cache::has('cv.pdf.nl'));
+    }
+
+    public function test_cv_route_is_throttled(): void
+    {
+        for ($i = 0; $i < 10; $i++) {
+            $this->get('/cv.pdf')->assertOk();
+        }
+
+        $this->get('/cv.pdf')->assertTooManyRequests();
+    }
 
     public function test_cv_downloads_as_a_pdf(): void
     {

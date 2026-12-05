@@ -33,7 +33,7 @@ $publicRoutes = function (): void {
     Route::get('/work/{project:slug}/preview', [HomeController::class, 'projectPreview'])
         ->name('project.preview')
         ->middleware('signed');
-    Route::get('/cv.pdf', [HomeController::class, 'cv'])->name('cv');
+    Route::get('/cv.pdf', [HomeController::class, 'cv'])->name('cv')->middleware('throttle:cv');
     // Registered per locale so SetLocale can see the prefix. Posting a Dutch
     // form to the unprefixed /contact would run the request in English and
     // return an English confirmation and acknowledgement (CMS-116).
