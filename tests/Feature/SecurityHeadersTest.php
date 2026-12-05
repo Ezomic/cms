@@ -48,4 +48,12 @@ class SecurityHeadersTest extends TestCase
         $this->get('https://localhost/')
             ->assertHeader('Strict-Transport-Security', 'max-age=31536000');
     }
+
+    public function test_the_session_cookie_is_secure_even_on_a_plain_http_request(): void
+    {
+        $cookie = $this->get('http://localhost/admin/login')->getCookie(config('session.cookie'), false);
+
+        $this->assertNotNull($cookie);
+        $this->assertTrue($cookie->isSecure());
+    }
 }
