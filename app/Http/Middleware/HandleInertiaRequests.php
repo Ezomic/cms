@@ -40,6 +40,15 @@ class HandleInertiaRequests extends Middleware
     {
         $user = $request->user();
 
+        // Both portal props read one lookup, so a slow ID costs its timeouts once per request.
+        $portal = null;
+        /** @return array{apps: array<mixed>, categories: array<mixed>} */
+        $portalFor = function () use ($user, &$portal): array {
+            return $portal ??= $user === null
+                ? ['apps' => [], 'categories' => []]
+                : app(IdPortalClient::class)->appsFor($user);
+        };
+
         return [
             ...parent::share($request),
             'appName' => config('app.name'),
@@ -53,12 +62,8 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),
             ],
-            'portalApps' => fn () => $user === null
-                ? []
-                : app(IdPortalClient::class)->appsFor($user)['apps'],
-            'portalCategories' => fn () => $user === null
-                ? []
-                : app(IdPortalClient::class)->appsFor($user)['categories'],
+            'portalApps' => fn () => $portalFor()['apps'],
+            'portalCategories' => fn () => $portalFor()['categories'],
         ];
     }
 }

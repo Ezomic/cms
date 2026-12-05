@@ -20,6 +20,8 @@ class IdPortalClient
 {
     private const TOKEN_CACHE_KEY = 'portal-client-token';
 
+    private const FAILURE_TTL_SECONDS = 60;
+
     /**
      * @return array{apps: list<array{slug: string, name: string, initials: string, accent: string|null, launch_url: string, current: bool}>, categories: list<array{category: string, apps: list<array{slug: string, name: string, initials: string, accent: string|null, launch_url: string, current: bool}>}>}
      */
@@ -30,15 +32,23 @@ class IdPortalClient
         }
 
         $key = 'portal-apps:v2:'.sha1($user->email);
+        $failedKey = $key.':failed';
 
         $cached = Cache::get($key);
 
         if (! is_array($cached)) {
+            if (Cache::has($failedKey)) {
+                return ['apps' => [], 'categories' => []];
+            }
+
             $cached = $this->fetch($user);
 
-            // A transient failure returns null: don't cache it, so the next
-            // request retries rather than serving an empty result for the TTL.
+            // A failure is remembered only briefly: long enough that an ID outage
+            // does not add the timeouts to every admin page load, short enough that
+            // the switcher comes back soon after ID does.
             if ($cached === null) {
+                Cache::put($failedKey, true, self::FAILURE_TTL_SECONDS);
+
                 return ['apps' => [], 'categories' => []];
             }
 
@@ -145,8 +155,8 @@ class IdPortalClient
     /**
      * Both portal calls are made inline while an admin page renders, so a slow
      * ID host must fail fast rather than hold the request open for Guzzle's
-     * default. A timeout is treated like any other failure: nothing is cached
-     * and the next request retries.
+     * default. A timeout is treated like any other failure: remembered for
+     * FAILURE_TTL_SECONDS, then retried.
      */
     private function connectTimeout(): int
     {

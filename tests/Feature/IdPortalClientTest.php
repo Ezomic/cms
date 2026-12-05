@@ -52,7 +52,7 @@ class IdPortalClientTest extends TestCase
         $this->assertSame(['apps' => [], 'categories' => []], $result);
     }
 
-    public function test_a_timeout_on_the_apps_call_fails_soft_and_is_not_cached(): void
+    public function test_a_timeout_on_the_apps_call_fails_soft_and_is_not_cached_as_apps(): void
     {
         $user = User::factory()->create();
 
@@ -65,6 +65,36 @@ class IdPortalClientTest extends TestCase
 
         $this->assertSame(['apps' => [], 'categories' => []], $result);
         $this->assertNull(Cache::get('portal-apps:v2:'.sha1($user->email)));
+    }
+
+    public function test_a_failure_is_not_retried_for_a_minute(): void
+    {
+        $user = User::factory()->create();
+        Http::fake(['*/oauth/token' => Http::response([], 503)]);
+
+        app(IdPortalClient::class)->appsFor($user);
+        app(IdPortalClient::class)->appsFor($user);
+
+        Http::assertSentCount(1);
+
+        $this->travel(61)->seconds();
+        app(IdPortalClient::class)->appsFor($user);
+
+        Http::assertSentCount(2);
+    }
+
+    public function test_an_admin_page_asks_id_once_for_both_portal_props(): void
+    {
+        Http::fake([
+            '*/oauth/token' => Http::response(['access_token' => 'token', 'expires_in' => 600]),
+            '*/api/portal/apps' => Http::response(['applications' => [], 'categories' => []], 500),
+        ]);
+
+        $this->actingAs(User::factory()->create())->get('/admin')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('portalApps', [])->where('portalCategories', []));
+
+        Http::assertSentCount(2);
     }
 
     public function test_a_timeout_does_not_break_the_admin_dashboard(): void
