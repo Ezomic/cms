@@ -70,7 +70,7 @@ MAIL_USERNAME=       # SMTP username / API token
 MAIL_PASSWORD=       # SMTP password / API token
 MAIL_FROM_ADDRESS=   # hello@yourdomain.nl
 
-SESSION_SECURE_COOKIE=true             # send the session cookie over HTTPS only
+SESSION_SECURE_COOKIE=true             # HTTPS-only session cookie; already the default, never set false here
 THIJSSENSOFTWARE_ID_PROVISION=false    # sign-in through the IdP must not auto-create admin accounts
 ```
 
