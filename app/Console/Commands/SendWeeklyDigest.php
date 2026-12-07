@@ -101,11 +101,22 @@ class SendWeeklyDigest extends Command
             ->toBase()
             ->get()
             ->map(fn (object $row): array => [
-                'path' => (string) ($row->path ?? ''),
-                'host' => (string) ($row->referrer_host ?? PageView::DIRECT),
+                'path' => is_string($row->path ?? null) ? $row->path : '',
+                'host' => is_string($row->referrer_host ?? null) ? $row->referrer_host : PageView::DIRECT,
                 'views' => $this->toInt($row->views ?? 0),
             ])
             ->values();
+    }
+
+    private function period(CarbonImmutable $first, CarbonImmutable $last): string
+    {
+        $format = match (true) {
+            $first->format('Y-m') === $last->format('Y-m') => 'j',
+            $first->year === $last->year => 'j F',
+            default => 'j F Y',
+        };
+
+        return $first->format($format).' to '.$last->format('j F Y');
     }
 
     /**
@@ -124,7 +135,7 @@ class SendWeeklyDigest extends Command
      */
     private function total(Collection $traffic): int
     {
-        return (int) $traffic->sum('views');
+        return $this->toInt($traffic->sum('views'));
     }
 
     /**
@@ -132,7 +143,7 @@ class SendWeeklyDigest extends Command
      */
     private function searchViews(Collection $traffic): int
     {
-        return (int) $traffic->filter(fn (array $row): bool => SearchEngines::isSearchEngine($row['host']))->sum('views');
+        return $this->toInt($traffic->filter(fn (array $row): bool => SearchEngines::isSearchEngine($row['host']))->sum('views'));
     }
 
     /**
