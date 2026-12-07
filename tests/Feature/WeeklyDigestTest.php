@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Mail\WeeklyDigest;
+use App\Models\Booking;
 use App\Models\ContactSubmission;
 use App\Models\PageView;
 use App\Models\Profile;
@@ -13,6 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -46,35 +48,62 @@ class WeeklyDigestTest extends TestCase
         }
     }
 
-    private function enquiry(bool $read = false): void
+    private function enquiry(bool $read = false, string $at = '2026-09-24 10:00:00'): void
     {
         ContactSubmission::create([
             'name' => 'Jane Client',
             'email' => 'jane@example.com',
             'message' => 'I would like to discuss a project.',
-        ])->forceFill(['read_at' => $read ? now() : null])->save();
+        ])->forceFill(['read_at' => $read ? now() : null, 'created_at' => Carbon::parse($at)])->save();
+    }
+
+    private function booking(string $bookedAt, ?string $cancelledAt = null): void
+    {
+        Booking::forceCreate([
+            'uuid' => (string) Str::uuid(),
+            'type' => 'Intro call',
+            'starts_at' => Carbon::parse($bookedAt)->addWeek(),
+            'ends_at' => Carbon::parse($bookedAt)->addWeek()->addMinutes(30),
+            'guest_name' => 'Jane Doe',
+            'guest_email' => 'jane@example.com',
+            'guest_timezone' => 'Europe/Amsterdam',
+            'locale' => 'nl',
+            'booked_at' => Carbon::parse($bookedAt),
+            'cancelled_at' => $cancelledAt === null ? null : Carbon::parse($cancelledAt),
+        ]);
     }
 
     private function seedBusyWeek(): void
     {
-        // The week being reported: 12 views over six paths.
+        // The week being reported: 14 views, 6 of them from search engines.
         $this->pageViews(4, '/', '2026-09-21 00:00:00', 'linkedin.com');
         $this->pageViews(3, '/work', '2026-09-23 12:00:00', 'google.com');
+        $this->pageView('/work', '2026-09-23 13:00:00', 'duckduckgo.com');
         $this->pageViews(2, '/work/acme', '2026-09-25 09:00:00');
-        $this->pageView('/nl', '2026-09-26 18:00:00', 'google.com');
-        $this->pageView('/docs', '2026-09-27 23:59:59');
+        $this->pageView('/nl', '2026-09-26 18:00:00', 'google.nl');
+        $this->pageView('/docs', '2026-09-27 23:59:59', 'bing.com');
         $this->pageView('/work/tag/laravel', '2026-09-27 10:00:00', null);
+        $this->pageView('/docs', '2026-09-22 10:00:00', 'github.com');
 
-        // The week before: 3 views.
+        // The week before: 4 views, 1 from search.
         $this->pageViews(3, '/', '2026-09-14 08:00:00', 'github.com');
+        $this->pageView('/', '2026-09-15 08:00:00', 'google.com');
 
         // Outside both weeks, on either side: never counted.
-        $this->pageViews(5, '/cv.pdf', '2026-09-13 23:59:59');
-        $this->pageViews(5, '/cv.pdf', '2026-09-28 06:00:00');
+        $this->pageViews(5, '/cv.pdf', '2026-09-13 23:59:59', 'google.com');
+        $this->pageViews(5, '/cv.pdf', '2026-09-28 06:00:00', 'google.com');
 
+        // Three enquiries this week (two still unread), one the week before.
         $this->enquiry();
         $this->enquiry();
         $this->enquiry(read: true);
+        $this->enquiry(read: true, at: '2026-09-16 10:00:00');
+
+        // Two calls still on this week; a cancelled one does not count.
+        $this->booking('2026-09-22 09:00:00');
+        $this->booking('2026-09-27 21:00:00');
+        $this->booking('2026-09-23 09:00:00', cancelledAt: '2026-09-24 09:00:00');
+        $this->booking('2026-09-28 06:00:00');
     }
 
     public function test_it_queues_the_figures_for_the_week_that_just_ended_to_the_profile_address(): void
@@ -89,21 +118,24 @@ class WeeklyDigestTest extends TestCase
         Mail::assertQueued(WeeklyDigest::class, function (WeeklyDigest $mail): bool {
             $this->assertTrue($mail->hasTo('owner@example.com'));
             $this->assertSame('21 to 27 September 2026', $mail->period);
-            $this->assertSame(12, $mail->views);
-            $this->assertSame(3, $mail->previousViews);
+            $this->assertSame(3, $mail->enquiries);
+            $this->assertSame(1, $mail->previousEnquiries);
+            $this->assertSame(2, $mail->bookings);
+            $this->assertSame(0, $mail->previousBookings);
+            $this->assertSame(2, $mail->unreadEnquiries);
+            $this->assertSame(6, $mail->searchViews);
+            $this->assertSame(1, $mail->previousSearchViews);
             $this->assertSame([
-                ['path' => '/', 'views' => 4],
-                ['path' => '/work', 'views' => 3],
-                ['path' => '/work/acme', 'views' => 2],
+                ['path' => '/work', 'views' => 4],
                 ['path' => '/docs', 'views' => 1],
                 ['path' => '/nl', 'views' => 1],
-            ], $mail->topPaths);
+            ], $mail->searchPages);
             $this->assertSame([
-                ['host' => 'google.com', 'views' => 4],
                 ['host' => 'linkedin.com', 'views' => 4],
-                ['host' => 'direct', 'views' => 3],
-            ], $mail->topReferrers);
-            $this->assertSame(2, $mail->unreadEnquiries);
+                ['host' => 'github.com', 'views' => 1],
+            ], $mail->referrals);
+            $this->assertSame(14, $mail->views);
+            $this->assertSame(4, $mail->previousViews);
 
             return true;
         });
@@ -117,9 +149,11 @@ class WeeklyDigestTest extends TestCase
 
         Mail::assertQueued(WeeklyDigest::class, function (WeeklyDigest $mail): bool {
             $mail->assertHasSubject('Weekly digest: 21 to 27 September 2026');
-            $mail->assertSeeInOrderInHtml(['12 page views', 'against 3 the week before']);
-            $mail->assertSeeInOrderInHtml(['/', '4', '/work', '3', '/work/acme', '2', '/docs', '1', '/nl', '1']);
-            $mail->assertSeeInOrderInHtml(['google.com', '4', 'linkedin.com', '4', 'direct', '3']);
+            $mail->assertSeeInOrderInHtml(['Leads', 'Enquiries', '3', '1', 'Calls booked', '2', '0']);
+            $mail->assertSeeInOrderInHtml(['From search engines', '6 visits', 'against 1 the week before']);
+            $mail->assertSeeInOrderInHtml(['/work', '4', '/docs', '1', '/nl', '1']);
+            $mail->assertSeeInOrderInHtml(['Other sites linking here', 'linkedin.com', '4', 'github.com', '1']);
+            $mail->assertSeeInOrderInHtml(['From search engines', 'All page views: 14', '4 the week before']);
             $mail->assertSeeInHtml('2 unread enquiries');
             $mail->assertSeeInHtml(route('admin.contact-submissions.index', ['state' => 'unread']), false);
 
@@ -142,7 +176,7 @@ class WeeklyDigestTest extends TestCase
         // Activity the week before and an enquiry already read do not make the
         // week that just ended any less quiet.
         $this->pageViews(3, '/', '2026-09-14 08:00:00');
-        $this->enquiry(read: true);
+        $this->enquiry(read: true, at: '2026-09-16 10:00:00');
 
         $this->artisan('digest:weekly')
             ->expectsOutputToContain('Nothing to report')
@@ -160,6 +194,7 @@ class WeeklyDigestTest extends TestCase
         Mail::assertQueued(WeeklyDigest::class, function (WeeklyDigest $mail): bool {
             $this->assertSame(0, $mail->views);
             $this->assertSame(1, $mail->unreadEnquiries);
+            $this->assertSame(1, $mail->enquiries);
             $mail->assertSeeInHtml('1 unread enquiry');
 
             return true;
@@ -173,11 +208,21 @@ class WeeklyDigestTest extends TestCase
         $this->artisan('digest:weekly')->assertExitCode(0);
 
         Mail::assertQueued(WeeklyDigest::class, function (WeeklyDigest $mail): bool {
-            $mail->assertSeeInHtml('1 page view');
+            $mail->assertSeeInHtml('All page views: 1');
             $mail->assertDontSeeInHtml('unread');
+            $mail->assertDontSeeInHtml('Other sites linking here');
 
             return true;
         });
+    }
+
+    public function test_a_booked_call_alone_is_worth_a_digest(): void
+    {
+        $this->booking('2026-09-24 09:00:00');
+
+        $this->artisan('digest:weekly')->assertExitCode(0);
+
+        Mail::assertQueued(WeeklyDigest::class, fn (WeeklyDigest $mail): bool => $mail->bookings === 1);
     }
 
     public function test_it_is_queued_rather_than_sent_inline(): void
