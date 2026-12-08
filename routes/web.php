@@ -21,10 +21,27 @@ use App\Http\Controllers\SitemapController;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\VerifyChronosSignature;
 use App\Support\LandingPages;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
+
+// Files Laravel generates (robots, sitemap, OG images, CV) need no session,
+// cookies or CSRF token, and a cookie on them stops shared caches from
+// keeping them. Excluding the whole web group would also drop SetLocale and
+// SecurityHeaders, which are appended to it, so only these go.
+$withoutSession = [
+    EncryptCookies::class,
+    AddQueuedCookiesToResponse::class,
+    StartSession::class,
+    ShareErrorsFromSession::class,
+    PreventRequestForgery::class,
+];
 
 // Public site — registered twice: unprefixed English (default) and Dutch under /nl
-$publicRoutes = function (): void {
+$publicRoutes = function () use ($withoutSession): void {
     Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::get('/docs', [HomeController::class, 'docs'])->name('docs');
     Route::get('/work', [HomeController::class, 'work'])->name('work.index');
@@ -33,7 +50,9 @@ $publicRoutes = function (): void {
     Route::get('/work/{project:slug}/preview', [HomeController::class, 'projectPreview'])
         ->name('project.preview')
         ->middleware('signed');
-    Route::get('/cv.pdf', [HomeController::class, 'cv'])->name('cv')->middleware('throttle:cv');
+    Route::get('/cv.pdf', [HomeController::class, 'cv'])->name('cv')
+        ->withoutMiddleware($withoutSession)
+        ->middleware('throttle:cv');
     // Registered per locale so SetLocale can see the prefix. Posting a Dutch
     // form to the unprefixed /contact would run the request in English and
     // return an English confirmation and acknowledgement (CMS-116).
@@ -56,10 +75,15 @@ foreach (LandingPages::all() as $key => $page) {
     Route::get('/nl/'.$page['slug']['nl'], [LandingController::class, 'page'])->name("nl.landing.{$key}");
 }
 
-Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
-Route::get('/robots.txt', fn () => response("User-agent: *\nDisallow: /admin\n\nSitemap: ".route('sitemap')."\n", 200, ['Content-Type' => 'text/plain']))->name('robots');
-Route::get('/og/home.png', [OgImageController::class, 'home'])->name('og.home');
-Route::get('/og/work/{project:slug}.png', [OgImageController::class, 'project'])->name('og.project');
+Route::withoutMiddleware($withoutSession)->group(function (): void {
+    Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+    Route::get('/robots.txt', fn () => response("User-agent: *\nDisallow: /admin\n\nSitemap: ".route('sitemap')."\n", 200, [
+        'Content-Type' => 'text/plain',
+        'Cache-Control' => 'public, max-age=86400',
+    ]))->name('robots');
+    Route::get('/og/home.png', [OgImageController::class, 'home'])->name('og.home');
+    Route::get('/og/work/{project:slug}.png', [OgImageController::class, 'project'])->name('og.project');
+});
 
 // Chronos pushes each booking and cancellation here (CMS-153). A server calls
 // it, not a browser, so the whole web group is dropped: no session, cookies or

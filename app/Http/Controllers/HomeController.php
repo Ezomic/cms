@@ -108,6 +108,7 @@ class HomeController extends Controller
                 'tag_list' => $project->tagList(),
                 'image_url' => $project->imageUrl(),
                 'image_alt' => $project->imageAlt(),
+                'image_size' => $project->imageSize(),
                 'description' => $project->localizedDescription(),
                 'outcome' => $project->localizedOutcome(),
                 'client_label' => $project->clientLabel(),
@@ -202,6 +203,7 @@ class HomeController extends Controller
             'tag_list' => $p->tagList(),
             'image_url' => $p->imageUrl(),
             'image_alt' => $p->imageAlt(),
+            'image_size' => $p->imageSize(),
             'description' => $p->localizedDescription(),
             'outcome' => $p->localizedOutcome(),
             'client_label' => $p->clientLabel(),
@@ -268,6 +270,7 @@ class HomeController extends Controller
         return response($output, 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $filename),
+            'Cache-Control' => 'public, max-age=3600',
         ]);
     }
 

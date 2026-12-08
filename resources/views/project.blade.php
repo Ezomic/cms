@@ -29,7 +29,7 @@
   .cs-meta{display:flex;gap:26px;flex-wrap:wrap;margin-top:22px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
   .cs-meta dt{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);}
   .cs-meta dd{font-family:var(--geo);font-weight:600;font-size:14px;margin-top:4px;}
-  .cover{width:100%;aspect-ratio:16/9;max-height:480px;object-fit:cover;border:1px solid var(--line);border-radius:var(--r-lg);margin:26px 0;}
+  .cover{width:100%;height:auto;aspect-ratio:16/9;max-height:480px;object-fit:cover;border:1px solid var(--line);border-radius:var(--r-lg);margin:26px 0;}
   .github-link{display:inline-block;margin-top:14px;font-size:14px;color:var(--primary);}
   .github-link:hover{color:var(--deep);}
   .outcome-callout{background:var(--soft);border-radius:var(--r);padding:18px 20px;margin:26px 0;font-size:15px;color:var(--deep);}
@@ -101,7 +101,8 @@
   @endif
 
   @if ($project->image)
-    <img class="cover" src="{{ $project->imageUrl() }}" alt="{{ $project->imageAlt() }}" fetchpriority="high" decoding="async">
+    @php $coverSize = $project->imageSize(); @endphp
+    <img class="cover" src="{{ $project->imageUrl() }}" alt="{{ $project->imageAlt() }}" @if($coverSize) width="{{ $coverSize['width'] }}" height="{{ $coverSize['height'] }}" @endif fetchpriority="high" decoding="async">
   @endif
 
   <div class="body-content">

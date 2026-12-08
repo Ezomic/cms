@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class Project extends Model
@@ -116,12 +117,32 @@ class Project extends Model
      */
     public function clientLabel(): ?string
     {
-        return $this->own_product ? __('site.own_product_label') : $this->client_name;
+        $ownLabel = __('site.own_product_label');
+
+        return $this->own_product && is_string($ownLabel) ? $ownLabel : $this->client_name;
     }
 
     public function imageUrl(): ?string
     {
         return $this->image ? asset('storage/'.$this->image) : null;
+    }
+
+    /**
+     * Read from the file so the page can reserve the cover's space before it
+     * loads. Null when there is no cover or the file is missing.
+     *
+     * @return array{width: int, height: int}|null
+     */
+    public function imageSize(): ?array
+    {
+        if (! $this->image) {
+            return null;
+        }
+
+        $path = Storage::disk('public')->path($this->image);
+        $size = is_file($path) ? getimagesize($path) : false;
+
+        return $size === false ? null : ['width' => $size[0], 'height' => $size[1]];
     }
 
     public function imageAlt(): string

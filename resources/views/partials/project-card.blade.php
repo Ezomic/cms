@@ -4,7 +4,7 @@
 @endphp
 <{{ $element }} class="pcard" @if($clickable) href="{{ localized_route('project.show', $project->slug) }}" @endif>
   @if ($project->image_url)
-    <img class="thumb" src="{{ $project->image_url }}" alt="{{ $project->image_alt ?? $project->name }}" loading="lazy" decoding="async">
+    <img class="thumb" src="{{ $project->image_url }}" alt="{{ $project->image_alt ?? $project->name }}" @if($project->image_size) width="{{ $project->image_size['width'] }}" height="{{ $project->image_size['height'] }}" @endif loading="lazy" decoding="async">
   @else
     <div class="thumb ph"><span class="k">{{ $project->year }}</span></div>
   @endif

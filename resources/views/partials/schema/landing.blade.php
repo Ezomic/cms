@@ -1,7 +1,7 @@
 @php
 $route = $landingRoute ?? 'landing.enschede';
 $lang = $landingLang ?? 'landing';
-$areaServed = \App\Support\ServiceArea::places();
+$areaServed = \App\Support\ServiceArea::references();
 $landingUrl = localized_route($route);
 $serviceId = $landingUrl.'#service';
 $landingSchema = [

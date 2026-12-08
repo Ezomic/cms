@@ -152,8 +152,9 @@ class RemoteLandingPageTest extends TestCase
         $this->assertSame('WebPage', $graph[1]['@type']);
         $this->assertSame($graph[0]['@id'], $graph[1]['about']['@id']);
         $this->assertSame($blocks[0]['@id'], $graph[0]['provider']['@id']);
-        $this->assertContains('Belgium', array_column($graph[0]['areaServed'], 'name'));
-        $this->assertContains('Netherlands', array_column($graph[0]['areaServed'], 'name'));
+        $this->assertContains('Belgium', array_column($blocks[0]['areaServed'], 'name'));
+        $this->assertContains('Netherlands', array_column($blocks[0]['areaServed'], 'name'));
+        $this->assertSame(array_column($blocks[0]['areaServed'], '@id'), array_column($graph[0]['areaServed'], '@id'));
         $this->assertSame('BreadcrumbList', $blocks[2]['@type']);
     }
 
