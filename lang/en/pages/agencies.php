@@ -79,7 +79,7 @@ return [
         ],
         'portal' => [
             'title' => 'Data-Exchange Portal',
-            'body' => 'A portal that links an absence-management platform to HR and payroll systems: about 500 partners migrated, up to 200,000 records a day.',
+            'body' => 'A portal that links an absence-management platform to the HR and payroll systems of its partners, live within a week.',
         ],
         'bioscape' => [
             'title' => 'Bioscape',

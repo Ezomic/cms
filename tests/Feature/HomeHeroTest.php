@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Http\Controllers\HomeController;
 use App\Models\Profile;
+use App\Models\Project;
 use App\Models\Testimonial;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -105,6 +106,41 @@ class HomeHeroTest extends TestCase
         }
 
         $this->assertMatchesRegularExpression('#<img class="avatar" src="http://localhost/images/profile\.jpg\?v=\d+" width="120" height="90"#', $hero);
+    }
+
+    public function test_without_a_testimonial_the_card_lists_recent_client_work_only(): void
+    {
+        foreach (['Client One', 'Client Two', 'Client Three', 'Client Four'] as $i => $name) {
+            Project::create(['name' => $name, 'client_name' => 'Acme '.$i, 'body' => '<p>x</p>', 'published' => true, 'sort_order' => $i + 1]);
+        }
+        Project::create(['name' => 'Side Tool', 'own_product' => true, 'body' => '<p>x</p>', 'published' => true, 'sort_order' => 0]);
+
+        $hero = $this->hero($this->get('/')->getContent() ?: '');
+
+        $this->assertStringContainsString('Recent client work', $hero);
+        $this->assertStringContainsString('href="'.route('project.show', 'client-one').'">Client One</a>', $hero);
+        $this->assertStringContainsString('Client Three', $hero);
+        $this->assertStringNotContainsString('Client Four', $hero);
+        $this->assertStringNotContainsString('Side Tool', $hero);
+    }
+
+    public function test_a_testimonial_replaces_the_client_work_list(): void
+    {
+        Project::create(['name' => 'Client One', 'body' => '<p>x</p>', 'published' => true, 'sort_order' => 0]);
+        Testimonial::create(['quote' => 'Shipped on time.', 'author_name' => 'A', 'featured' => true]);
+
+        $hero = $this->hero($this->get('/')->getContent() ?: '');
+
+        $this->assertStringContainsString('Shipped on time.', $hero);
+        $this->assertStringNotContainsString('Recent client work', $hero);
+    }
+
+    public function test_the_dutch_client_work_label_is_dutch(): void
+    {
+        Project::create(['name' => 'Client One', 'body' => '<p>x</p>', 'published' => true, 'sort_order' => 0]);
+
+        $this->get('/');
+        $this->assertStringContainsString('Recent klantwerk', $this->hero($this->get('/nl')->getContent() ?: ''));
     }
 
     public function test_a_home_cache_written_by_the_previous_release_is_not_read(): void

@@ -35,6 +35,14 @@
   .hero-quote{margin-top:20px;padding-top:18px;border-top:1px solid var(--line);}
   .hero-quote blockquote{font-family:var(--geo);font-weight:500;font-size:17px;line-height:1.4;}
   .hero-quote figcaption{margin-top:10px;font-size:13px;color:var(--muted);}
+  .hero-work{margin-top:20px;padding-top:18px;border-top:1px solid var(--line);}
+  .hero-work-label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:6px;}
+  .hero-work ul{list-style:none;}
+  .hero-work li{padding:9px 0;border-top:1px solid var(--line);}
+  .hero-work li:first-child{border-top:none;}
+  .hero-work a{font-family:var(--geo);font-weight:600;font-size:15px;color:var(--primary);}
+  .hero-work a:hover{color:var(--deep);}
+  .hero-work li span{display:block;font-size:13px;color:var(--muted);}
   @media(max-width:820px){.hero .grid{grid-template-columns:1fr;gap:28px;}}
 
   .stack-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
@@ -141,6 +149,21 @@
             <blockquote>&ldquo;{{ $heroQuote->quote }}&rdquo;</blockquote>
             <figcaption>{{ $heroQuote->author_name }}{{ $heroQuote->author_role ? ', '.$heroQuote->author_role : '' }}{{ $heroQuote->company_name ? ' · '.$heroQuote->company_name : '' }}</figcaption>
           </figure>
+        @else
+          @php $clientWork = $projects->reject(fn ($project) => $project->own_product)->take(3); @endphp
+          @if ($clientWork->isNotEmpty())
+            <div class="hero-work">
+              <div class="hero-work-label">{{ __('site.hero_client_work') }}</div>
+              <ul>
+                @foreach ($clientWork as $project)
+                  <li>
+                    @if ($project->body)<a href="{{ localized_route('project.show', $project->slug) }}">{{ $project->name }}</a>@else{{ $project->name }}@endif
+                    @if ($project->client_label)<span>{{ $project->client_label }}</span>@endif
+                  </li>
+                @endforeach
+              </ul>
+            </div>
+          @endif
         @endif
       </aside>
     </div>

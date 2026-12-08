@@ -13,6 +13,7 @@ return [
 
     'hero_local_time' => 'local time, :city, NL',
     'hero_card_label' => 'Who you would work with',
+    'hero_client_work' => 'Recent client work',
     'testimonial_aria' => 'Testimonial :number',
     'project_result_label' => 'Result',
 
