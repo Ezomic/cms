@@ -53,11 +53,11 @@
   .proof{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;display:flex;flex-direction:column;gap:10px;}
   .proof h3{font-size:17px;}
   .proof p{font-size:14px;color:var(--muted);}
-  .proof .links{margin-top:auto;padding-top:6px;display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--mono);font-size:13px;}
+  .proof .links{margin-top:auto;padding-top:6px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;}
   .proof .links a{color:var(--primary);}
   .proof .links a:hover{color:var(--deep);}
   .proof .private{color:var(--faint);}
-  .more{display:inline-block;margin-top:26px;font-family:var(--mono);font-size:13px;color:var(--primary);}
+  .more{display:inline-block;margin-top:26px;font-size:14px;color:var(--primary);}
   .more:hover{color:var(--deep);}
 
   section.cta{border-bottom:none;}

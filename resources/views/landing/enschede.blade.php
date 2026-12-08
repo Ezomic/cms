@@ -59,7 +59,7 @@
   .proof-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
   .proof-grid .pcard .in{padding:22px;}
   .proof-grid .pcard .outcome{font-size:12.5px;line-height:1.5;}
-  .more{display:inline-block;margin-top:26px;font-family:var(--mono);font-size:13px;color:var(--primary);}
+  .more{display:inline-block;margin-top:26px;font-size:14px;color:var(--primary);}
   .more:hover{color:var(--deep);}
   @media(max-width:900px){.proof-grid{grid-template-columns:1fr;}}
 

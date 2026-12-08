@@ -18,7 +18,7 @@
 
   .toc{padding:34px 0;border-bottom:1px solid var(--line);}
   .toc-list{display:flex;flex-direction:column;gap:11px;}
-  .toc-list a{font-family:var(--mono);font-size:13px;color:var(--muted);display:flex;align-items:center;gap:12px;}
+  .toc-list a{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:12px;}
   .toc-list a:hover{color:var(--ink);}
   .toc-num{color:var(--primary);min-width:24px;}
 

@@ -30,8 +30,8 @@
   .cs-meta dt{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);}
   .cs-meta dd{font-family:var(--geo);font-weight:600;font-size:14px;margin-top:4px;}
   .cover{width:100%;aspect-ratio:16/9;max-height:480px;object-fit:cover;border:1px solid var(--line);border-radius:var(--r-lg);margin:26px 0;}
-  .github-link{display:inline-block;margin-top:14px;font-family:var(--mono);font-size:13px;color:var(--muted);}
-  .github-link:hover{color:var(--primary);}
+  .github-link{display:inline-block;margin-top:14px;font-size:14px;color:var(--primary);}
+  .github-link:hover{color:var(--deep);}
   .outcome-callout{background:var(--soft);border-radius:var(--r);padding:18px 20px;margin:26px 0;font-size:15px;color:var(--deep);}
   .outcome-callout strong{display:block;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--primary);margin-bottom:6px;}
   .body-content{padding:8px 0 20px;font-size:17px;color:#3a352d;line-height:1.7;}
@@ -51,10 +51,10 @@
   .lb{position:fixed;inset:0;background:rgba(34,29,23,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;z-index:60;}
   .lb[hidden]{display:none;}
   .lb img{max-width:100%;max-height:80vh;object-fit:contain;border-radius:var(--r);background:var(--surface);}
-  .lb-cap{color:#fff;font-size:13px;font-family:var(--mono);text-align:center;max-width:60ch;}
+  .lb-cap{color:#fff;font-size:14px;text-align:center;max-width:60ch;}
   .lb-close{position:absolute;top:18px;right:20px;background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:99px;width:34px;height:34px;font-size:17px;cursor:pointer;line-height:1;}
   .cs-cta{padding:32px 0 72px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;}
-  .cs-cta .lab{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:6px;}
+  .cs-cta .lab{font-size:14px;color:var(--muted);margin-bottom:6px;}
   .cs-cta h3{font-size:1.2rem;}
   .related{margin:34px 0 4px;}
   .related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
