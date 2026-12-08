@@ -32,7 +32,7 @@ class BrandingTest extends TestCase
 
     public function test_header_shows_the_lockup_with_an_accessible_name(): void
     {
-        $this->get('/')->assertSee('<img src="/logo-lockup.svg" alt="Thijssen Software" width="173" height="28">', false);
+        $this->get('/')->assertSee('<img src="/logo-lockup-light.svg" alt="Thijssen Software" width="173" height="28">', false);
     }
 
     public function test_organization_schema_has_a_square_logo_and_references_the_person(): void
@@ -87,5 +87,6 @@ class BrandingTest extends TestCase
         $this->assertFileExists(public_path('favicon.ico'));
         $this->assertFileExists(public_path('favicon.svg'));
         $this->assertFileExists(public_path('logo-lockup.svg'));
+        $this->assertFileExists(public_path('logo-lockup-light.svg'));
     }
 }
