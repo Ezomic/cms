@@ -28,6 +28,7 @@
   .doc-section h3{font-size:1.05rem;margin-bottom:8px;}
   .doc-section p{color:var(--muted);margin-bottom:1em;max-width:62ch;}
   .doc-section p:last-child{margin-bottom:0;}
+  .pricing-cell p a{color:var(--primary);text-decoration:underline;text-underline-offset:3px;}
 
   .pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px;}
   .pricing-cell{border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;background:var(--surface);}
@@ -109,7 +110,7 @@
       <div class="pricing-cell">
         <div class="label">{{ __('docs.s01_day_label') }}</div>
         <h3>{{ __('docs.s01_day_title') }}</h3>
-        <p>{{ __('docs.s01_day_body') }}</p>
+        <p>{!! __('docs.s01_day_body', ['contact' => e(localized_route('home').'#contact')]) !!}</p>
       </div>
     </div>
     <div class="callout"><p>{{ __('docs.s01_callout') }}</p></div>

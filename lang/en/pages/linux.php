@@ -43,7 +43,7 @@ return [
         ],
         [
             'title' => 'Server in trouble',
-            'body' => 'A server that is broken, that nobody manages or that nobody knows how it was built? I first work out what is on it and what is at risk, then say honestly whether to repair it or rebuild it. It works like the stuck-project rescue on the home page.',
+            'body' => 'A server that is broken, that nobody manages or whose setup nobody understands any more? I first work out what is on it and what is at risk, then say honestly whether to repair it or rebuild it. It works like the stuck-project rescue on the home page.',
         ],
     ],
 

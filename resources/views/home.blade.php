@@ -74,7 +74,7 @@
 
   section.contact{border-bottom:none;}
   .contact-inner{display:grid;grid-template-columns:1.3fr .9fr;gap:44px;align-items:start;}
-  .contact h2{font-size:clamp(1.8rem,3.6vw,2.6rem);max-width:16ch;margin:12px 0 16px;}
+  .contact h2{font-size:clamp(1.8rem,3.6vw,2.6rem);line-height:1.1;max-width:16ch;margin:12px 0 16px;}
   .contact .lead{color:var(--muted);font-size:17px;max-width:44ch;margin-bottom:26px;}
   .contact-book{margin-bottom:26px;}
   .contact-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-top:1px solid var(--line);font-family:var(--mono);font-size:13.5px;transition:padding-left .15s;}
@@ -278,7 +278,7 @@
 
       <div class="contact-links">
         @if ($profile->email)
-        <a class="contact-row" href="mailto:{{ $profile->email }}"><span>Email</span> {{ $profile->email }}</a>
+        <a class="contact-row" href="mailto:{{ $profile->email }}"><span>{{ __('site.contact_email') }}</span> {{ $profile->email }}</a>
         @endif
         @if ($profile->linkedin_url)
         <a class="contact-row" href="{{ $profile->linkedin_url }}" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span> {{ $profile->linkedin_url }}</a>

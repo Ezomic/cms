@@ -28,7 +28,7 @@ return [
     's01_fixed_body' => 'Best for well-defined work: a new feature, a redesign, a full product build. We settle scope, timeline, and price before I write any code, so you know what you\'re getting and what it costs.',
     's01_day_label' => 'Day rate',
     's01_day_title' => 'Ongoing work',
-    's01_day_body' => 'Best for teams that need a reliable senior pair of hands on complex or shifting work. Billed weekly, cancel with a week\'s notice. Rate on request (see the contact section on the main site).',
+    's01_day_body' => 'Best for teams that need a reliable senior pair of hands on complex or shifting work. Billed weekly, cancel with a week\'s notice. Rate on request: <a href=":contact">ask through the contact form</a>.',
     's01_callout' => 'I take on one or two clients at a time, so you get real attention rather than a place in a queue. Most projects have a two to four week lead time from first email to kick-off.',
 
     // 02 Deliverables

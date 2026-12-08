@@ -23,7 +23,7 @@ return [
     'hero_actions_secondary' => 'Bekijk projecten',
     'hero_download_cv' => 'Download cv ↓',
 
-    'stack_headline' => 'Één ontwikkelaar, de volledige stack.',
+    'stack_headline' => 'Eén ontwikkelaar, de volledige stack.',
     'stack_label' => 'Vaardigheden',
 
     'work_label' => 'Case studies',
@@ -52,10 +52,10 @@ return [
     'contact_budget' => 'Geschat budget (optioneel)',
     'contact_budget_options' => [
         '' => 'Ik weet het nog niet',
-        '< €5k' => '< €5k',
-        '€5k–€20k' => '€5k–€20k',
-        '€20k–€50k' => '€20k–€50k',
-        '> €50k' => '> €50k',
+        '< €5k' => 'tot € 5.000',
+        '€5k–€20k' => '€ 5.000 tot € 20.000',
+        '€20k–€50k' => '€ 20.000 tot € 50.000',
+        '> €50k' => 'meer dan € 50.000',
     ],
     'contact_message' => 'Wat bouw je?',
     'contact_message_hint' => 'Beschrijf het project, eventuele technische vereisten en je gewenste planning.',
@@ -113,7 +113,7 @@ return [
 
     'ai_headline' => 'AI als werkwijze.',
     'ai_p1' => 'Ik werk met AI-assistenten, maar ik verkoop ze niet als dienst. Ze nemen het routinewerk uit handen, zodat er binnen enkele dagen een werkend prototype van het belangrijkste onderdeel kan staan: AI-ondersteunde softwareontwikkeling waarbij ik verantwoordelijk blijf. Ik bepaal hoe het in elkaar zit en lees en test elke regel zelf. Een proof of concept is geen af product: voor echt gebruik volgen nog testen, beveiliging en controle.',
-    'ai_p2' => ':tracker, mijn eigen programma om werk en fouten bij te houden, had op de eerste dag al inloggen met een e-mailcode, import en export van gegevens en stond live. Zo bouwde ik ook een registratie-app voor een school.',
+    'ai_p2' => ':tracker, mijn eigen programma om werk en fouten bij te houden, stond op de eerste dag al live, met inloggen via een e-mailcode en import en export van gegevens. Zo bouwde ik ook een registratie-app voor een school.',
     'footer_built' => 'Gebouwd in Nederland.',
 
     'lang_toggle' => 'EN',
@@ -128,6 +128,7 @@ return [
     'breadcrumb_home' => 'Home',
     'breadcrumb_work' => 'Case studies',
 
+    'not_found_title' => 'Pagina niet gevonden',
     'not_found_headline' => 'Pagina niet gevonden.',
     'not_found_body' => 'De pagina die je zoekt bestaat niet of is verplaatst.',
     'not_found_home' => 'Naar de homepage →',
@@ -140,6 +141,9 @@ return [
     'work_no_projects' => 'Nog geen case studies.',
     'work_no_match' => 'Geen case studies gevonden voor dit filter.',
 
+    'project_client_label' => 'Klant',
+    'project_year_label' => 'Jaar',
+    'project_stack_label' => 'Stack',
     'project_eyebrow' => 'Case study',
     'project_github_link' => 'Bekijk de code op GitHub →',
     'project_related_label' => 'Meer werk',

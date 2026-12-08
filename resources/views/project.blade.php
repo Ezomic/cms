@@ -80,9 +80,9 @@
     <span class="eyebrow">{{ __('site.project_eyebrow') }}</span>
     <h1>{{ $project->name }}</h1>
     <dl class="cs-meta">
-      @if ($project->client_name)<div><dt>{{ __('site.breadcrumb_work') }}</dt><dd>{{ $project->client_name }}</dd></div>@endif
-      @if ($project->year)<div><dt>Year</dt><dd>{{ $project->year }}</dd></div>@endif
-      @if ($project->tagList())<div><dt>Stack</dt><dd>{{ implode(' · ', array_slice($project->tagList(), 0, 4)) }}</dd></div>@endif
+      @if ($project->client_name)<div><dt>{{ __('site.project_client_label') }}</dt><dd>{{ $project->client_name }}</dd></div>@endif
+      @if ($project->year)<div><dt>{{ __('site.project_year_label') }}</dt><dd>{{ $project->year }}</dd></div>@endif
+      @if ($project->tagList())<div><dt>{{ __('site.project_stack_label') }}</dt><dd>{{ implode(' · ', array_slice($project->tagList(), 0, 4)) }}</dd></div>@endif
     </dl>
     @if ($project->github_url)
       <a class="github-link" href="{{ $project->github_url }}" target="_blank" rel="noopener">{{ __('site.project_github_link') }}</a>

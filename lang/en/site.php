@@ -113,7 +113,7 @@ return [
 
     'ai_headline' => 'AI as a working method.',
     'ai_p1' => 'I work with AI assistants, but I do not sell them as a service. They take over the routine work, so a working prototype of the most important part can be running within days. I decide how it is put together and read and test every line myself. A proof of concept is not a finished product: real use still needs testing, security and review.',
-    'ai_p2' => ':tracker, my own tool for tracking work and bugs, had login by emailed code and data import and export on day one, and was live. I built a registration app for a school the same way.',
+    'ai_p2' => ':tracker, my own tool for tracking work and bugs, was live on day one, with login by emailed code and data import and export. I built a registration app for a school the same way.',
     'footer_built' => 'Built in the Netherlands.',
 
     'lang_toggle' => 'NL',
@@ -128,6 +128,7 @@ return [
     'breadcrumb_home' => 'Home',
     'breadcrumb_work' => 'Case studies',
 
+    'not_found_title' => 'Page not found',
     'not_found_headline' => 'Page not found.',
     'not_found_body' => 'The page you\'re looking for doesn\'t exist or has moved.',
     'not_found_home' => 'Go to homepage →',
@@ -140,6 +141,9 @@ return [
     'work_no_projects' => 'No case studies yet.',
     'work_no_match' => 'No case studies match that filter.',
 
+    'project_client_label' => 'Client',
+    'project_year_label' => 'Year',
+    'project_stack_label' => 'Stack',
     'project_eyebrow' => 'Case study',
     'project_github_link' => 'View source on GitHub →',
     'project_related_label' => 'More work',
