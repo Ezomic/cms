@@ -166,23 +166,7 @@
     <div class="section-head"><span class="eyebrow">{{ __('site.work_label') }}</span><h2>{{ __('site.work_headline') }}</h2></div>
     <div class="card-grid">
       @forelse ($projects as $project)
-        @php $clickable = (bool) $project->body; $tag = $clickable ? 'a' : 'div'; @endphp
-        <{{ $tag }} class="pcard" @if($clickable) href="{{ localized_route('project.show', $project->slug) }}" @endif>
-          @if ($project->image)
-            <img class="thumb" src="{{ $project->image_url }}" alt="{{ $project->image_alt ?: $project->name }}" loading="lazy" decoding="async">
-          @else
-            <div class="thumb ph"><span class="k">{{ $project->year }}</span></div>
-          @endif
-          <div class="in">
-            <h3>{{ $project->name }}</h3>
-            <div class="meta">{{ $project->year }}{{ $project->year && $project->client_name ? ' · ' : '' }}{{ $project->client_name }}</div>
-            <p>{{ $project->description }}</p>
-            @if ($project->outcome)<div class="outcome">↳ {{ $project->outcome }}</div>@endif
-            @if (count($project->tag_list))
-              <div class="tags">@foreach ($project->tag_list as $t)<span class="tag">{{ $t }}</span>@endforeach</div>
-            @endif
-          </div>
-        </{{ $tag }}>
+        @include('partials.project-card')
       @empty
         <p style="color:var(--muted)">{{ __('site.work_no_projects') }}</p>
       @endforelse

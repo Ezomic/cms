@@ -130,10 +130,15 @@ return [
 
     'work_page_label' => 'Case studies',
     'work_page_headline' => 'All case studies.',
-    'work_filter_label' => 'Filter by tag:',
-    'work_filter_all' => 'All',
+    'work_page_intro' => 'Client work first, then the products I build and run myself. Open one to see the problem, what I built and what it changed.',
+    'work_tag_headline' => 'Case studies using :tag.',
+    'work_client_heading' => 'Client work',
+    'work_own_heading' => 'Own products',
+    'work_cta_headline' => 'Have a project like these?',
     'work_no_projects' => 'No case studies yet.',
-    'work_no_match' => 'No case studies match that filter.',
+    'own_product_label' => 'Own product',
+    'project_kind_label' => 'Type',
+    'project_cta_button_own' => 'Get in touch →',
 
     'project_client_label' => 'Client',
     'project_year_label' => 'Year',

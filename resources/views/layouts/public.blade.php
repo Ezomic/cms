@@ -82,7 +82,7 @@
   .pcard h3{font-size:17px;}
   .pcard .meta{font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:4px;}
   .pcard p{font-size:13.5px;color:var(--muted);margin-top:8px;}
-  .pcard .outcome{font-family:var(--mono);font-size:12px;color:var(--primary);margin-top:10px;}
+  .pcard .outcome{font-size:14px;font-weight:600;line-height:1.4;color:var(--ink);margin-top:12px;padding-left:10px;border-left:3px solid var(--primary);}
   .pcard .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:14px;}
   @media (max-width:820px){.card-grid{grid-template-columns:1fr 1fr;}}
   @media (max-width:560px){.card-grid{grid-template-columns:1fr;}}

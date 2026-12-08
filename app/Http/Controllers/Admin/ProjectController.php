@@ -98,6 +98,7 @@ class ProjectController extends Controller
         $data = $this->validated($request, new Project);
         $data['published'] = $request->boolean('published');
         $data['featured'] = $request->boolean('featured');
+        $data['own_product'] = $request->boolean('own_product');
 
         if ($request->hasFile('image')) {
             $data['image'] = $this->storeOptimizedImage($request->file('image'));
@@ -128,6 +129,7 @@ class ProjectController extends Controller
                 'tags' => $project->tags,
                 'published' => $project->published,
                 'featured' => $project->featured,
+                'own_product' => $project->own_product,
                 'meta_title' => $project->meta_title,
                 'meta_description' => $project->meta_description,
                 'image_url' => $project->imageUrl(),
@@ -156,6 +158,7 @@ class ProjectController extends Controller
         $data = $this->validated($request, $project);
         $data['published'] = $request->boolean('published');
         $data['featured'] = $request->boolean('featured');
+        $data['own_product'] = $request->boolean('own_product');
 
         if ($request->hasFile('image')) {
             if ($project->image) {
@@ -259,6 +262,7 @@ class ProjectController extends Controller
             'outcome' => ['nullable', 'string', 'max:255'],
             'body' => ['nullable', 'string', 'max:200000'],
             'featured' => ['nullable', 'boolean'],
+            'own_product' => ['nullable', 'boolean'],
             'tags' => ['nullable', 'string', 'max:255'],
             'sort_order' => ['nullable', 'integer'],
             'meta_title' => ['nullable', 'string', 'max:255'],

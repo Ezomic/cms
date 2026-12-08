@@ -9,6 +9,7 @@ use App\Models\Skill;
 use App\Models\Testimonial;
 use App\Support\TagSlugs;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -106,8 +107,10 @@ class HomeController extends Controller
                 ...$project->toArray(),
                 'tag_list' => $project->tagList(),
                 'image_url' => $project->imageUrl(),
+                'image_alt' => $project->imageAlt(),
                 'description' => $project->localizedDescription(),
                 'outcome' => $project->localizedOutcome(),
+                'client_label' => $project->clientLabel(),
             ]))->values()->all(),
             'testimonials' => Testimonial::where('featured', true)->latest()->get()->map(fn (Testimonial $testimonial): array => $this->stringKeyed([
                 ...$testimonial->toArray(),
@@ -150,26 +153,24 @@ class HomeController extends Controller
     {
         $this->recordPageView();
 
-        $projects = $this->publishedProjects();
-        $tags = $this->tagsFrom($projects);
-
         return view('work', [
             'profile' => Profile::current(),
-            'projects' => $projects,
-            'tags' => $tags,
-            'tagSlugs' => TagSlugs::from($tags),
+            'projects' => $this->publishedProjects(),
             'activeTag' => null,
         ]);
     }
 
-    public function workTag(string $slug): View
+    public function workTag(string $slug): View|RedirectResponse
     {
         $allProjects = $this->publishedProjects();
-        $tags = $this->tagsFrom($allProjects);
-        $tagSlugs = TagSlugs::from($tags);
-        $tag = $tagSlugs->tag($slug);
+        $tagSlugs = TagSlugs::from($this->tagsFrom($allProjects));
+        $tag = $tagSlugs->tag($slug) ?? $tagSlugs->tagIgnoringCase($slug);
 
         abort_if($tag === null, 404);
+
+        if ($tagSlugs->slug($tag) !== $slug) {
+            return redirect(localized_route('work.tag', $tagSlugs->slug($tag)), 301);
+        }
 
         $this->recordPageView();
 
@@ -180,7 +181,6 @@ class HomeController extends Controller
         return view('work', [
             'profile' => Profile::current(),
             'projects' => $projects,
-            'tags' => $tags,
             'tagSlugs' => $tagSlugs,
             'activeTag' => $tag,
             'thinTag' => $projects->count() < Project::MIN_PROJECTS_FOR_INDEXED_TAG,
@@ -203,6 +203,8 @@ class HomeController extends Controller
             'image_url' => $p->imageUrl(),
             'image_alt' => $p->imageAlt(),
             'description' => $p->localizedDescription(),
+            'outcome' => $p->localizedOutcome(),
+            'client_label' => $p->clientLabel(),
         ];
     }
 

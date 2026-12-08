@@ -80,7 +80,11 @@
     <span class="eyebrow">{{ __('site.project_eyebrow') }}</span>
     <h1>{{ $project->name }}</h1>
     <dl class="cs-meta">
-      @if ($project->client_name)<div><dt>{{ __('site.project_client_label') }}</dt><dd>{{ $project->client_name }}</dd></div>@endif
+      @if ($project->own_product)
+        <div><dt>{{ __('site.project_kind_label') }}</dt><dd>{{ $project->clientLabel() }}</dd></div>
+      @elseif ($project->client_name)
+        <div><dt>{{ __('site.project_client_label') }}</dt><dd>{{ $project->client_name }}</dd></div>
+      @endif
       @if ($project->year)<div><dt>{{ __('site.project_year_label') }}</dt><dd>{{ $project->year }}</dd></div>@endif
       @if ($project->tagList())<div><dt>{{ __('site.project_stack_label') }}</dt><dd>{{ implode(' · ', array_slice($project->tagList(), 0, 4)) }}</dd></div>@endif
     </dl>
@@ -129,8 +133,8 @@
         @foreach ($related as $other)
           <a class="related-card" href="{{ localized_route('project.show', $other->slug) }}">
             <span class="related-name">{{ $other->name }}</span>
-            @if ($other->client_name || $other->year)
-              <span class="related-meta">{{ trim($other->client_name.' '.$other->year) }}</span>
+            @if ($other->clientLabel() || $other->year)
+              <span class="related-meta">{{ trim($other->clientLabel().' '.$other->year) }}</span>
             @endif
           </a>
         @endforeach
@@ -143,7 +147,11 @@
       <div class="lab">{{ __('site.project_cta_lead') }}</div>
       <h3>{{ __('site.project_cta_headline') }}</h3>
     </div>
-    <a class="btn pri" href="{{ localized_route('home') }}?ref={{ urlencode($project->slug) }}#contact">{{ __('site.project_cta_button') }}</a>
+    @if ($project->own_product)
+      <a class="btn pri" href="{{ localized_route('home') }}#contact">{{ __('site.project_cta_button_own') }}</a>
+    @else
+      <a class="btn pri" href="{{ localized_route('home') }}?ref={{ urlencode($project->slug) }}#contact">{{ __('site.project_cta_button') }}</a>
+    @endif
   </div>
 </div>
 @endsection

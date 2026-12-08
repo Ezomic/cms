@@ -130,10 +130,15 @@ return [
 
     'work_page_label' => 'Case studies',
     'work_page_headline' => 'Alle case studies.',
-    'work_filter_label' => 'Filter op tag:',
-    'work_filter_all' => 'Alles',
+    'work_page_intro' => 'Eerst klantwerk, daarna de producten die ik zelf bouw en onderhoud. Open er een om te zien wat het probleem was, wat ik bouwde en wat het opleverde.',
+    'work_tag_headline' => 'Case studies met :tag.',
+    'work_client_heading' => 'Klantwerk',
+    'work_own_heading' => 'Eigen producten',
+    'work_cta_headline' => 'Heb je een vergelijkbaar project?',
     'work_no_projects' => 'Nog geen case studies.',
-    'work_no_match' => 'Geen case studies gevonden voor dit filter.',
+    'own_product_label' => 'Eigen product',
+    'project_kind_label' => 'Soort',
+    'project_cta_button_own' => 'Neem contact op →',
 
     'project_client_label' => 'Klant',
     'project_year_label' => 'Jaar',

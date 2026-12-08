@@ -23,6 +23,7 @@ interface ProjectData {
     tags: string | null;
     published: boolean;
     featured: boolean;
+    own_product: boolean;
     meta_title: string | null;
     meta_description: string | null;
     image_url: string | null;
@@ -53,6 +54,7 @@ const form = useForm({
     tags: props.project?.tags ?? '',
     published: props.project?.published ?? false,
     featured: props.project?.featured ?? false,
+    own_product: props.project?.own_product ?? false,
     meta_title: props.project?.meta_title ?? '',
     meta_description: props.project?.meta_description ?? '',
     image_alt: props.project?.image_alt ?? '',
@@ -255,6 +257,17 @@ const submit = () => {
                             <p class="text-muted-foreground mt-1 text-xs">
                                 Featured projects lead the home page. With none featured, the home page falls back to every published
                                 project.
+                            </p>
+                        </div>
+                        <div>
+                            <Label>Kind of work</Label>
+                            <div class="flex items-center gap-2.5">
+                                <Switch v-model="form.own_product" />
+                                <span class="text-sm">{{ form.own_product ? 'Own product' : 'Client work' }}</span>
+                            </div>
+                            <p class="text-muted-foreground mt-1 text-xs">
+                                Own products are listed apart from client work on /work, show "Own product" instead of the client
+                                name, and get no "Start a similar project" button.
                             </p>
                         </div>
                         <div>
