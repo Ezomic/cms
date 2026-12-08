@@ -266,7 +266,9 @@ environment (PHP-FPM + SQLite-backed cache). Pre-compute derived values (`tag_li
 before storing. `BustsHomeCache` invalidates the key whenever content changes. Tests flush
 the cache in `Tests\TestCase::setUp()`.
 
-OG images are cached forever under `og.home.{updated_at_ts}` and `og.project.{id}.{updated_at_ts}`.
+OG images are cached forever under `og.v2.home.{updated_at_ts}` and `og.v2.project.{id}.{updated_at_ts}`
+(`v2` retired the cream PNGs when the public site went dark in CMS-165; the timestamp must stay the
+last dot segment, `og:prune-cache` parses it).
 Stale keys are orphaned rather than evicted, do not flush the entire cache table to clear them in
 production; use `og:prune-cache`.
 
