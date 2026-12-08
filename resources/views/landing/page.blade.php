@@ -37,13 +37,17 @@
   .lede{color:var(--muted);max-width:60ch;margin-top:-14px;margin-bottom:30px;}
   @media(max-width:820px){.split{grid-template-columns:1fr;gap:22px;}}
 
-  .svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;}
+  .svc{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+  @media(max-width:1000px){.svc{grid-template-columns:1fr 1fr;}}
+  @media(max-width:560px){.svc{grid-template-columns:1fr;}}
   .sc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;}
   .sc .n{width:32px;height:32px;border-radius:9px;background:var(--soft);color:var(--deep);font-family:var(--geo);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;}
   .sc h3{font-size:17px;margin-bottom:9px;}
   .sc p{font-size:14px;color:var(--muted);}
 
-  .proc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:22px;}
+  .proc{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;}
+  @media(max-width:820px){.proc{grid-template-columns:1fr 1fr;gap:24px;}}
+  @media(max-width:460px){.proc{grid-template-columns:1fr;}}
   .step{padding-top:18px;border-top:2px solid var(--primary);}
   .step .num{font-family:var(--mono);font-size:12px;color:var(--primary);margin-bottom:10px;}
   .step h3{font-size:16px;margin-bottom:7px;}
@@ -116,7 +120,9 @@
         </div>
       @endforeach
     </div>
-    @include('partials.ai-note')
+    @if (\App\Support\LandingPages::showsAiNote($page))
+      @include('partials.ai-note')
+    @endif
   </div>
 </section>
 

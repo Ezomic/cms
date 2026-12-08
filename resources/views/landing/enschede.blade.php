@@ -39,12 +39,12 @@
 
   .svc{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;}
   .sc{grid-column:span 2;}
-  .sc:nth-child(n+4){grid-column:span 3;}
+  .sc:nth-child(4):nth-last-child(2),.sc:nth-child(5):last-child{grid-column:span 3;}
   .sc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;}
   .sc .n{width:32px;height:32px;border-radius:9px;background:var(--soft);color:var(--deep);font-family:var(--geo);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;}
   .sc h3{font-size:17px;margin-bottom:9px;}
   .sc p{font-size:14px;color:var(--muted);}
-  @media(max-width:900px){.svc{grid-template-columns:1fr 1fr;}.sc,.sc:nth-child(n+4){grid-column:auto;}.sc:last-child{grid-column:1/-1;}}
+  @media(max-width:900px){.svc{grid-template-columns:1fr 1fr;}.sc,.sc:nth-child(4):nth-last-child(2),.sc:nth-child(5):last-child{grid-column:auto;}.sc:last-child:nth-child(odd){grid-column:1/-1;}}
   @media(max-width:600px){.svc{grid-template-columns:1fr;}}
 
   .proc{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;}
@@ -151,16 +151,7 @@
     <p class="lede">{{ __('landing.proof_intro') }}</p>
     <div class="proof-grid">
       @foreach ($proof as $project)
-        <a class="pcard" href="{{ localized_route('project.show', $project->slug) }}">
-          <div class="in">
-            <h3>{{ $project->name }}</h3>
-            <div class="meta">{{ $project->year }}{{ $project->year && $project->client_name ? ' · ' : '' }}{{ $project->client_name }}</div>
-            @if ($project->localizedOutcome())<div class="outcome">↳ {{ $project->localizedOutcome() }}</div>@endif
-            @if (count($project->tagList()))
-              <div class="tags">@foreach ($project->tagList() as $t)<span class="tag">{{ $t }}</span>@endforeach</div>
-            @endif
-          </div>
-        </a>
+        @include('partials.landing-proof-card')
       @endforeach
     </div>
     <a class="more" href="{{ localized_route('work.index') }}">{{ __('landing.proof_all') }}</a>

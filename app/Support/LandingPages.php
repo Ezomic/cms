@@ -17,14 +17,17 @@ final class LandingPages
      * The landing copy lives in lang files, so no updated_at tracks it.
      * Bump this date whenever a page's copy changes (sitemap lastmod).
      */
-    public const COPY_UPDATED_AT = '2026-11-06';
+    public const COPY_UPDATED_AT = '2026-12-08';
 
     /**
      * Proof entries are keyed into `proof_items` of the page's lang file. A
      * `url` links to a public repository, a `project` slug links to the case
      * study, and an entry with neither is private work described generically.
      *
-     * @return array<string, array{slug: array{en: string, nl: string}, proof: list<array{key: string, url?: string, project?: string}>}>
+     * `ai_note` defaults to true; set it to false where the "AI as a working
+     * method" note does not fit the page.
+     *
+     * @return array<string, array{slug: array{en: string, nl: string}, ai_note?: bool, proof: list<array{key: string, url?: string, project?: string}>}>
      */
     public static function all(): array
     {
@@ -75,6 +78,8 @@ final class LandingPages
             ],
             'linux' => [
                 'slug' => ['en' => 'linux-server-setup-and-self-hosting', 'nl' => 'linux-servers-en-self-hosting'],
+                // Server work has no prototype to build, so the note would not fit.
+                'ai_note' => false,
                 'proof' => [
                     ['key' => 'filebox', 'url' => 'https://github.com/Ezomic/filebox'],
                     ['key' => 'streambox', 'url' => 'https://github.com/Ezomic/streambox'],
@@ -98,6 +103,11 @@ final class LandingPages
     public static function projectSlugs(string $key): array
     {
         return array_values(array_filter(array_column(self::all()[$key]['proof'], 'project')));
+    }
+
+    public static function showsAiNote(string $key): bool
+    {
+        return self::all()[$key]['ai_note'] ?? true;
     }
 
     public static function copyUpdatedAt(): CarbonImmutable

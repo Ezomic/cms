@@ -138,7 +138,7 @@ class LandingPageTest extends TestCase
         $this->get('/nl/laravel-ontwikkelaar-enschede')->assertSee('href="'.route('landing.enschede').'"', false);
     }
 
-    public function test_proof_cards_link_to_the_case_studies_with_their_localized_outcome(): void
+    public function test_proof_cards_link_to_the_case_studies_with_the_agencies_copy(): void
     {
         $this->proofProjects();
 
@@ -146,11 +146,12 @@ class LandingPageTest extends TestCase
             ->assertSee('href="'.route('project.show', 'bluevi').'"', false)
             ->assertSee('href="'.route('project.show', 'data-exchange-portal').'"', false)
             ->assertSee('href="'.route('project.show', 'bioscape').'"', false)
-            ->assertSee('English outcome of BlueVi.');
+            ->assertSee('Long-running work on Dutch absence-management software')
+            ->assertDontSee('English outcome of BlueVi.');
 
         $this->get('/nl/laravel-ontwikkelaar-enschede')
             ->assertSee('href="'.route('nl.project.show', 'bluevi').'"', false)
-            ->assertSee('Nederlandse uitkomst van BlueVi.');
+            ->assertSee('Langlopend werk aan een Nederlandse verzuimsoftware');
     }
 
     public function test_an_unpublished_proof_project_is_left_out(): void

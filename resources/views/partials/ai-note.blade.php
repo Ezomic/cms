@@ -1,8 +1,8 @@
 @push('styles')
 <style>
-  .ai-note{margin-top:44px;padding:24px 26px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);max-width:70ch;}
+  .ai-note{margin-top:44px;padding:24px 26px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);}
   .ai-note h3{font-size:17px;margin-bottom:10px;}
-  .ai-note p{font-size:14.5px;color:var(--muted);}
+  .ai-note p{font-size:14.5px;color:var(--muted);max-width:80ch;}
   .ai-note p + p{margin-top:10px;}
   .ai-note a{color:var(--primary);text-decoration:underline;text-underline-offset:3px;}
 </style>
