@@ -266,8 +266,8 @@ const submit = () => {
                                 <span class="text-sm">{{ form.own_product ? 'Own product' : 'Client work' }}</span>
                             </div>
                             <p class="text-muted-foreground mt-1 text-xs">
-                                Own products are listed apart from client work on /work, show "Own product" instead of the client
-                                name, and get no "Start a similar project" button.
+                                Own products are listed apart from client work on /work, show "Own product" instead of the client name, and
+                                get no "Start a similar project" button.
                             </p>
                         </div>
                         <div>
