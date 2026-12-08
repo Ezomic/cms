@@ -9,6 +9,7 @@ use App\Models\Skill;
 use App\Models\Testimonial;
 use App\Support\TagSlugs;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -18,6 +19,8 @@ use Symfony\Component\HttpFoundation\HeaderUtils;
 class HomeController extends Controller
 {
     use RecordsPageViews;
+
+    public const PROFILE_PHOTO = 'images/profile.jpg';
 
     public function index(): View
     {
@@ -35,14 +38,38 @@ class HomeController extends Controller
         // locale before caching, so each key holds one language's copy.
         $locale = app()->getLocale();
 
-        $data = Cache::rememberForever("home.page.data.{$locale}", fn (): array => $this->homePageData());
+        $data = Cache::rememberForever("home.page.v2.{$locale}", fn (): array => $this->homePageData());
 
         return view('home', [
             'profile' => (object) $data['profile'],
             'skills' => collect($data['skills'])->map(fn ($items) => collect($items)->map(fn ($s) => (object) $s)),
             'projects' => collect($data['projects'])->map(fn ($p) => (object) $p),
             'testimonials' => collect($data['testimonials'])->map(fn ($t) => (object) $t),
+            'photo' => $this->profilePhoto(),
         ]);
+    }
+
+    /**
+     * The hero photo is a file dropped into public/images rather than an
+     * upload field: one owner, one photo. Without it the hero card shows
+     * initials instead.
+     *
+     * @return array{url: string, width: int, height: int}|null
+     */
+    private function profilePhoto(): ?array
+    {
+        $path = public_path(self::PROFILE_PHOTO);
+        $size = is_file($path) ? getimagesize($path) : false;
+
+        if ($size === false) {
+            return null;
+        }
+
+        return [
+            'url' => asset(self::PROFILE_PHOTO).'?v='.filemtime($path),
+            'width' => $size[0],
+            'height' => $size[1],
+        ];
     }
 
     /**
@@ -80,8 +107,11 @@ class HomeController extends Controller
                 ...$project->toArray(),
                 'tag_list' => $project->tagList(),
                 'image_url' => $project->imageUrl(),
+                'image_alt' => $project->imageAlt(),
+                'image_size' => $project->imageSize(),
                 'description' => $project->localizedDescription(),
                 'outcome' => $project->localizedOutcome(),
+                'client_label' => $project->clientLabel(),
             ]))->values()->all(),
             'testimonials' => Testimonial::where('featured', true)->latest()->get()->map(fn (Testimonial $testimonial): array => $this->stringKeyed([
                 ...$testimonial->toArray(),
@@ -124,26 +154,24 @@ class HomeController extends Controller
     {
         $this->recordPageView();
 
-        $projects = $this->publishedProjects();
-        $tags = $this->tagsFrom($projects);
-
         return view('work', [
             'profile' => Profile::current(),
-            'projects' => $projects,
-            'tags' => $tags,
-            'tagSlugs' => TagSlugs::from($tags),
+            'projects' => $this->publishedProjects(),
             'activeTag' => null,
         ]);
     }
 
-    public function workTag(string $slug): View
+    public function workTag(string $slug): View|RedirectResponse
     {
         $allProjects = $this->publishedProjects();
-        $tags = $this->tagsFrom($allProjects);
-        $tagSlugs = TagSlugs::from($tags);
-        $tag = $tagSlugs->tag($slug);
+        $tagSlugs = TagSlugs::from($this->tagsFrom($allProjects));
+        $tag = $tagSlugs->tag($slug) ?? $tagSlugs->tagIgnoringCase($slug);
 
         abort_if($tag === null, 404);
+
+        if ($tagSlugs->slug($tag) !== $slug) {
+            return redirect(localized_route('work.tag', $tagSlugs->slug($tag)), 301);
+        }
 
         $this->recordPageView();
 
@@ -154,7 +182,6 @@ class HomeController extends Controller
         return view('work', [
             'profile' => Profile::current(),
             'projects' => $projects,
-            'tags' => $tags,
             'tagSlugs' => $tagSlugs,
             'activeTag' => $tag,
             'thinTag' => $projects->count() < Project::MIN_PROJECTS_FOR_INDEXED_TAG,
@@ -176,7 +203,10 @@ class HomeController extends Controller
             'tag_list' => $p->tagList(),
             'image_url' => $p->imageUrl(),
             'image_alt' => $p->imageAlt(),
+            'image_size' => $p->imageSize(),
             'description' => $p->localizedDescription(),
+            'outcome' => $p->localizedOutcome(),
+            'client_label' => $p->clientLabel(),
         ];
     }
 
@@ -240,6 +270,7 @@ class HomeController extends Controller
         return response($output, 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $filename),
+            'Cache-Control' => 'public, max-age=3600',
         ]);
     }
 

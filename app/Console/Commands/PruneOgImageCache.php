@@ -14,10 +14,10 @@ class PruneOgImageCache extends Command
     public function handle(): int
     {
         // OG image entries accumulate stale keys in the SQLite cache table because they
-        // are keyed by the content's updated_at timestamp, e.g. og.home.1234567890 and
-        // og.project.{id}.1234567890. When the underlying content is updated the old key
-        // is never hit again — it just sits in the cache table forever. Cache::flush()
-        // must NOT be used here because it also clears home.page.data and causes a slow
+        // are keyed by the content's updated_at timestamp, e.g. og.v2.home.1234567890 and
+        // og.v2.project.{id}.1234567890 (and the older og.home.* and og.project.* keys). When the underlying content is updated the old key
+        // is never hit again; it just sits in the cache table forever. Cache::flush()
+        // must NOT be used here because it also clears the home.page cache and causes a slow
         // cold rebuild on the next public request. We target og.* keys only, and only
         // those whose embedded Unix timestamp is older than the configured threshold.
         $days = max(1, (int) $this->option('days'));

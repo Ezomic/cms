@@ -16,15 +16,15 @@
 
 @push('styles')
 <style>
-  .hero{padding:74px 0 60px;border-bottom:1px solid var(--line);}
+  .hero{position:relative;padding:74px 0 60px;border-bottom:1px solid var(--line);}
   .hero .grid{display:grid;grid-template-columns:1.55fr .95fr;gap:44px;align-items:center;}
   .hero .eyebrow{display:block;margin:0 0 14px;}
   .hero h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.05;max-width:18ch;}
   .hero .sub{margin-top:22px;font-size:18px;color:var(--muted);max-width:50ch;}
   .hero .hero-book{margin-top:30px;}
   .hero .acts{margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
-  .facts{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px 24px;}
-  .facts dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:16px;}
+  .facts{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px 24px;}
+  .facts dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin-top:16px;}
   .facts dt:first-child{margin-top:0;}
   .facts dd{font-family:var(--geo);font-weight:600;font-size:15px;margin-top:3px;}
   @media(max-width:820px){.hero{padding:48px 0 44px;}.hero .grid{grid-template-columns:1fr;gap:28px;}}
@@ -32,33 +32,37 @@
   .split{display:grid;grid-template-columns:.8fr 1.4fr;gap:44px;align-items:start;}
   .split .section-head{margin-bottom:0;}
   .split h2,.cta h2{line-height:1.15;}
-  .prose p{font-size:17px;color:#3a352d;line-height:1.7;margin-bottom:1.1em;}
+  .prose p{font-size:17px;color:#d9d6ec;text-shadow:0 0 12px var(--bg);line-height:1.7;margin-bottom:1.1em;}
   .prose p:last-child{margin-bottom:0;}
   .lede{color:var(--muted);max-width:60ch;margin-top:-14px;margin-bottom:30px;}
   @media(max-width:820px){.split{grid-template-columns:1fr;gap:22px;}}
 
-  .svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;}
-  .sc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;}
-  .sc .n{width:32px;height:32px;border-radius:9px;background:var(--soft);color:var(--deep);font-family:var(--geo);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;}
+  .svc{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+  @media(max-width:1000px){.svc{grid-template-columns:1fr 1fr;}}
+  @media(max-width:560px){.svc{grid-template-columns:1fr;}}
+  .sc{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;}
+  .sc .n{width:32px;height:32px;border-radius:9px;background:rgba(75,63,208,.35);color:#fff;box-shadow:0 0 0 1px rgba(166,158,255,.35) inset,0 0 18px -4px rgba(106,92,255,.8);font-family:var(--geo);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;}
   .sc h3{font-size:17px;margin-bottom:9px;}
   .sc p{font-size:14px;color:var(--muted);}
 
-  .proc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:22px;}
-  .step{padding-top:18px;border-top:2px solid var(--primary);}
-  .step .num{font-family:var(--mono);font-size:12px;color:var(--primary);margin-bottom:10px;}
+  .proc{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;}
+  @media(max-width:820px){.proc{grid-template-columns:1fr 1fr;gap:24px;}}
+  @media(max-width:460px){.proc{grid-template-columns:1fr;}}
+  .step{position:relative;padding-top:18px;border-top:1px solid var(--line-strong);}
+  .step .num{font-family:var(--mono);font-size:12px;color:var(--cyan);margin-bottom:10px;}
   .step h3{font-size:16px;margin-bottom:7px;}
   .step p{font-size:13.5px;color:var(--muted);}
 
   .proof-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;}
-  .proof{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;display:flex;flex-direction:column;gap:10px;}
+  .proof{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;display:flex;flex-direction:column;gap:10px;}
   .proof h3{font-size:17px;}
   .proof p{font-size:14px;color:var(--muted);}
-  .proof .links{margin-top:auto;padding-top:6px;display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--mono);font-size:13px;}
+  .proof .links{margin-top:auto;padding-top:6px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;}
   .proof .links a{color:var(--primary);}
-  .proof .links a:hover{color:var(--deep);}
+  .proof .links a:hover{color:var(--cyan);}
   .proof .private{color:var(--faint);}
-  .more{display:inline-block;margin-top:26px;font-family:var(--mono);font-size:13px;color:var(--primary);}
-  .more:hover{color:var(--deep);}
+  .more{display:inline-block;margin-top:26px;font-size:14px;color:var(--primary);}
+  .more:hover{color:var(--cyan);}
 
   section.cta{border-bottom:none;}
   .cta-inner{display:flex;justify-content:space-between;align-items:center;gap:34px;flex-wrap:wrap;}
@@ -116,7 +120,9 @@
         </div>
       @endforeach
     </div>
-    @include('partials.ai-note')
+    @if (\App\Support\LandingPages::showsAiNote($page))
+      @include('partials.ai-note')
+    @endif
   </div>
 </section>
 

@@ -138,7 +138,7 @@ class LandingPageTest extends TestCase
         $this->get('/nl/laravel-ontwikkelaar-enschede')->assertSee('href="'.route('landing.enschede').'"', false);
     }
 
-    public function test_proof_cards_link_to_the_case_studies_with_their_localized_outcome(): void
+    public function test_proof_cards_link_to_the_case_studies_with_the_agencies_copy(): void
     {
         $this->proofProjects();
 
@@ -146,11 +146,12 @@ class LandingPageTest extends TestCase
             ->assertSee('href="'.route('project.show', 'bluevi').'"', false)
             ->assertSee('href="'.route('project.show', 'data-exchange-portal').'"', false)
             ->assertSee('href="'.route('project.show', 'bioscape').'"', false)
-            ->assertSee('English outcome of BlueVi.');
+            ->assertSee('Long-running work on Dutch absence-management software')
+            ->assertDontSee('English outcome of BlueVi.');
 
         $this->get('/nl/laravel-ontwikkelaar-enschede')
             ->assertSee('href="'.route('nl.project.show', 'bluevi').'"', false)
-            ->assertSee('Nederlandse uitkomst van BlueVi.');
+            ->assertSee('Langlopend werk aan een Nederlandse verzuimsoftware');
     }
 
     public function test_an_unpublished_proof_project_is_left_out(): void
@@ -233,8 +234,13 @@ class LandingPageTest extends TestCase
         $this->assertSame($organization['@id'], $graph[0]['provider']['@id']);
         $this->assertSame(
             ['Enschede', 'Hengelo', 'Almelo', 'Twente', 'Netherlands', 'Belgium'],
-            array_column($graph[0]['areaServed'], 'name'),
+            array_column($organization['areaServed'], 'name'),
         );
+        $this->assertSame(
+            array_column($organization['areaServed'], '@id'),
+            array_column($graph[0]['areaServed'], '@id'),
+        );
+        $this->assertArrayNotHasKey('name', $graph[0]['areaServed'][0]);
         $this->assertCount(6, $graph[0]['hasOfferCatalog']['itemListElement']);
         $this->assertSame('BreadcrumbList', $blocks[2]['@type']);
     }
@@ -265,9 +271,10 @@ class LandingPageTest extends TestCase
         $this->assertSame(route('nl.landing.enschede'), $blocks[1]['@graph'][0]['url']);
     }
 
-    public function test_the_home_person_json_ld_carries_the_service_area(): void
+    public function test_the_home_person_offers_point_at_the_business_for_the_service_area(): void
     {
-        $person = $this->jsonLd($this->get('/')->getContent() ?: '')[0];
+        $html = $this->get('/')->getContent() ?: '';
+        $person = $this->jsonLd($html)[0];
         $this->assertSame(route('home').'#person', $person['@id']);
 
         $this->assertSame('Person', $person['@type']);
@@ -275,8 +282,11 @@ class LandingPageTest extends TestCase
 
         foreach ($person['hasOfferCatalog']['itemListElement'] as $offer) {
             $this->assertSame('Offer', $offer['@type']);
-            $this->assertContains('Twente', array_column($offer['areaServed'], 'name'));
-            $this->assertContains('Enschede', array_column($offer['itemOffered']['areaServed'], 'name'));
+            $this->assertSame(route('home').'#organization', $offer['offeredBy']['@id']);
+            $this->assertArrayNotHasKey('areaServed', $offer);
+            $this->assertArrayNotHasKey('areaServed', $offer['itemOffered']);
         }
+
+        $this->assertSame(1, substr_count($html, '"name": "Hengelo"'));
     }
 }

@@ -79,7 +79,7 @@ return [
         ],
         'portal' => [
             'title' => 'Data-Exchange Portal',
-            'body' => 'Een portaal dat een verzuimplatform koppelt aan HR- en salarissystemen: circa 500 partners gemigreerd, tot 200.000 records per dag.',
+            'body' => 'Een portaal dat een verzuimplatform koppelt aan de HR- en salarissystemen van zijn partners, binnen een week live.',
         ],
         'bioscape' => [
             'title' => 'Bioscape',

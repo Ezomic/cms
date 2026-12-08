@@ -32,4 +32,13 @@ class FontsTest extends TestCase
         $response->assertDontSee('fonts.googleapis.com');
         $response->assertDontSee('fonts.gstatic.com');
     }
+
+    public function test_the_stylesheet_no_longer_declares_space_grotesk(): void
+    {
+        $css = (string) file_get_contents(public_path('fonts/fonts.css'));
+
+        $this->assertStringNotContainsString('Space Grotesk', $css);
+        $this->assertFileDoesNotExist(public_path('fonts/SpaceGrotesk.woff2'));
+        $this->assertStringContainsString("font-family: 'IBM Plex Mono'", $css);
+    }
 }

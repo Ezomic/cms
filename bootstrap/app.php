@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\RedirectIndexPhp;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
@@ -15,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo('/admin/login');
+        $middleware->prepend(RedirectIndexPhp::class);
         // HandleInertiaRequests is applied to the admin route group instead of
         // the whole web group: Inertia is only used under /admin, and the
         // public site is plain Blade.

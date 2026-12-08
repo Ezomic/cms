@@ -14,7 +14,7 @@ trait BustsHomeCache
 
     protected static function forgetHomeCache(): void
     {
-        Cache::forget('home.page.data.en');
-        Cache::forget('home.page.data.nl');
+        Cache::forget('home.page.v2.en');
+        Cache::forget('home.page.v2.nl');
     }
 }

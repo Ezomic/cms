@@ -1,5 +1,5 @@
 @php
-$areaServed = \App\Support\ServiceArea::places();
+$offeredBy = ['@id' => route('home').'#organization'];
 $personSchema = [
     '@context' => 'https://schema.org',
     '@type'    => 'Person',
@@ -14,11 +14,11 @@ $personSchema = [
         '@type' => 'OfferCatalog',
         'name'  => 'Freelance web development services',
         'itemListElement' => [
-            ['@type' => 'Offer', 'areaServed' => $areaServed, 'itemOffered' => ['@type' => 'Service', 'name' => 'Full-stack web application development', 'areaServed' => $areaServed]],
-            ['@type' => 'Offer', 'areaServed' => $areaServed, 'itemOffered' => ['@type' => 'Service', 'name' => 'API design and integration', 'areaServed' => $areaServed]],
-            ['@type' => 'Offer', 'areaServed' => $areaServed, 'itemOffered' => ['@type' => 'Service', 'name' => 'Technical advisory and code review', 'areaServed' => $areaServed]],
-            ['@type' => 'Offer', 'areaServed' => $areaServed, 'itemOffered' => ['@type' => 'Service', 'name' => 'Idea session: scoping workshop with plan and prototype', 'areaServed' => $areaServed]],
-            ['@type' => 'Offer', 'areaServed' => $areaServed, 'itemOffered' => ['@type' => 'Service', 'name' => 'Rescue and assessment of a stuck software project', 'areaServed' => $areaServed]],
+            ['@type' => 'Offer', 'offeredBy' => $offeredBy, 'itemOffered' => ['@type' => 'Service', 'name' => 'Full-stack web application development']],
+            ['@type' => 'Offer', 'offeredBy' => $offeredBy, 'itemOffered' => ['@type' => 'Service', 'name' => 'API design and integration']],
+            ['@type' => 'Offer', 'offeredBy' => $offeredBy, 'itemOffered' => ['@type' => 'Service', 'name' => 'Technical advisory and code review']],
+            ['@type' => 'Offer', 'offeredBy' => $offeredBy, 'itemOffered' => ['@type' => 'Service', 'name' => 'Idea session: scoping workshop with plan and prototype']],
+            ['@type' => 'Offer', 'offeredBy' => $offeredBy, 'itemOffered' => ['@type' => 'Service', 'name' => 'Rescue and assessment of a stuck software project']],
         ],
     ],
 ];

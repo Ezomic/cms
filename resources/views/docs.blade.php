@@ -18,7 +18,7 @@
 
   .toc{padding:34px 0;border-bottom:1px solid var(--line);}
   .toc-list{display:flex;flex-direction:column;gap:11px;}
-  .toc-list a{font-family:var(--mono);font-size:13px;color:var(--muted);display:flex;align-items:center;gap:12px;}
+  .toc-list a{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:12px;}
   .toc-list a:hover{color:var(--ink);}
   .toc-num{color:var(--primary);min-width:24px;}
 
@@ -28,16 +28,17 @@
   .doc-section h3{font-size:1.05rem;margin-bottom:8px;}
   .doc-section p{color:var(--muted);margin-bottom:1em;max-width:62ch;}
   .doc-section p:last-child{margin-bottom:0;}
+  .pricing-cell p a{color:var(--primary);text-decoration:underline;text-underline-offset:3px;}
 
   .pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px;}
-  .pricing-cell{border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;background:var(--surface);}
+  .pricing-cell{border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;background:var(--card);}
   .label{font-family:var(--mono);font-size:11px;color:var(--primary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;}
 
   .callout{background:var(--soft);border-radius:var(--r);padding:18px 20px;margin-top:28px;}
   .callout p{color:var(--deep);max-width:none;margin:0;}
 
   .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px;}
-  .card{border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;background:var(--surface);}
+  .card{border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;background:var(--card);}
   .card ul{list-style:none;margin-top:12px;}
   .card ul li{font-size:14px;color:var(--muted);padding:8px 0;border-bottom:1px solid var(--line);}
   .card ul li:last-child{border-bottom:none;}
@@ -69,6 +70,8 @@
   @media(max-width:720px){
     .pricing-grid,.two-col,.stack-grid{grid-template-columns:1fr;}
     .tl-item{grid-template-columns:1fr;}
+    .project-row{flex-direction:column;gap:6px;}
+    .proj-meta{margin-left:0;white-space:normal;}
   }
 </style>
 @endpush
@@ -109,7 +112,7 @@
       <div class="pricing-cell">
         <div class="label">{{ __('docs.s01_day_label') }}</div>
         <h3>{{ __('docs.s01_day_title') }}</h3>
-        <p>{{ __('docs.s01_day_body') }}</p>
+        <p>{!! __('docs.s01_day_body', ['contact' => e(localized_route('home').'#contact')]) !!}</p>
       </div>
     </div>
     <div class="callout"><p>{{ __('docs.s01_callout') }}</p></div>

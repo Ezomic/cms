@@ -62,6 +62,21 @@ final class TagSlugs
         return $this->tagBySlug[$slug] ?? null;
     }
 
+    /**
+     * For a hand-typed URL like /work/tag/laravel. When two tags differ only
+     * in case, the first one claimed wins.
+     */
+    public function tagIgnoringCase(string $slug): ?string
+    {
+        foreach ($this->tagBySlug as $candidate => $tag) {
+            if (mb_strtolower((string) $candidate) === mb_strtolower($slug)) {
+                return $tag;
+            }
+        }
+
+        return null;
+    }
+
     private static function base(string $tag): string
     {
         return ltrim($tag, self::STRIPPED);

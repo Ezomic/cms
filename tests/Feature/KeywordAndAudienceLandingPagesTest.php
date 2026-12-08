@@ -355,7 +355,7 @@ class KeywordAndAudienceLandingPagesTest extends TestCase
 
         foreach (array_keys(self::PAGES) as $key) {
             $this->assertSame(1, preg_match('#<loc>'.preg_quote(route("landing.{$key}"), '#').'</loc>\s*<lastmod>(\d{4}-\d{2}-\d{2})#', $xml, $match));
-            $this->assertSame('2026-11-06', $match[1]);
+            $this->assertSame('2026-12-08', $match[1]);
         }
     }
 }

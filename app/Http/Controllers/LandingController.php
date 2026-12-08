@@ -18,11 +18,17 @@ class LandingController extends Controller
      * The landing copy lives in lang files, so no updated_at tracks it.
      * Bump this date whenever the copy or layout changes (sitemap lastmod).
      */
-    public const COPY_UPDATED_AT = '2026-12-02';
+    public const COPY_UPDATED_AT = '2026-12-08';
 
-    public const REMOTE_COPY_UPDATED_AT = '2026-11-02';
+    public const REMOTE_COPY_UPDATED_AT = '2026-12-08';
 
     public const PROOF_SLUGS = ['bluevi', 'data-exchange-portal', 'bioscape'];
+
+    /**
+     * The case cards reuse the agencies page's copy for the same projects,
+     * written for buyers rather than taken from the case study's outcome.
+     */
+    public const PROOF_COPY_KEYS = ['bluevi' => 'bluevi', 'data-exchange-portal' => 'portal', 'bioscape' => 'bioscape'];
 
     public function enschede(): View
     {

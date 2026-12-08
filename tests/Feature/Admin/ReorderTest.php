@@ -25,8 +25,8 @@ class ReorderTest extends TestCase
             ->post('/admin/skills/reorder', ['ids' => [$second->id, $first->id]])
             ->assertNoContent();
 
-        $this->assertFalse(Cache::has('home.page.data.en'));
-        $this->assertFalse(Cache::has('home.page.data.nl'));
+        $this->assertFalse(Cache::has('home.page.v2.en'));
+        $this->assertFalse(Cache::has('home.page.v2.nl'));
         $this->get('/')->assertSeeInOrder(['Postgres', 'Laravel']);
     }
 

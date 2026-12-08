@@ -5,7 +5,6 @@ return [
     'meta_description' => 'Freelance Laravel developer working fully remote for companies in the Netherlands and Belgium. I build and maintain Laravel and Vue.js applications.',
     'breadcrumb' => 'Remote Laravel developer',
     'footer_link' => 'Remote Laravel developer',
-    'home_link' => 'Remote Laravel developer for the Netherlands and Belgium →',
 
     'hero_eyebrow' => 'Laravel developer · Remote',
     'hero_headline' => 'A remote Laravel developer for the Netherlands and Belgium.',

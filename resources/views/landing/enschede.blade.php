@@ -16,15 +16,15 @@
 
 @push('styles')
 <style>
-  .hero{padding:74px 0 60px;border-bottom:1px solid var(--line);}
+  .hero{position:relative;padding:74px 0 60px;border-bottom:1px solid var(--line);}
   .hero .grid{display:grid;grid-template-columns:1.55fr .95fr;gap:44px;align-items:center;}
   .hero .eyebrow{display:block;margin:0 0 14px;}
   .hero h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.05;max-width:18ch;}
   .hero .sub{margin-top:22px;font-size:18px;color:var(--muted);max-width:50ch;}
   .hero .hero-book{margin-top:30px;}
   .hero .acts{margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
-  .facts{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px 24px;}
-  .facts dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:16px;}
+  .facts{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px 24px;}
+  .facts dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin-top:16px;}
   .facts dt:first-child{margin-top:0;}
   .facts dd{font-family:var(--geo);font-weight:600;font-size:15px;margin-top:3px;}
   @media(max-width:820px){.hero{padding:48px 0 44px;}.hero .grid{grid-template-columns:1fr;gap:28px;}}
@@ -32,24 +32,24 @@
   .split{display:grid;grid-template-columns:.8fr 1.4fr;gap:44px;align-items:start;}
   .split .section-head{margin-bottom:0;}
   .split h2,.cta h2{line-height:1.15;}
-  .prose p{font-size:17px;color:#3a352d;line-height:1.7;margin-bottom:1.1em;}
+  .prose p{font-size:17px;color:#d9d6ec;text-shadow:0 0 12px var(--bg);line-height:1.7;margin-bottom:1.1em;}
   .prose p:last-child{margin-bottom:0;}
   .lede{color:var(--muted);max-width:60ch;margin-top:-14px;margin-bottom:30px;}
   @media(max-width:820px){.split{grid-template-columns:1fr;gap:22px;}}
 
   .svc{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;}
   .sc{grid-column:span 2;}
-  .sc:nth-child(n+4){grid-column:span 3;}
-  .sc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;}
-  .sc .n{width:32px;height:32px;border-radius:9px;background:var(--soft);color:var(--deep);font-family:var(--geo);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;}
+  .sc:nth-child(4):nth-last-child(2),.sc:nth-child(5):last-child{grid-column:span 3;}
+  .sc{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;}
+  .sc .n{width:32px;height:32px;border-radius:9px;background:rgba(75,63,208,.35);color:#fff;box-shadow:0 0 0 1px rgba(166,158,255,.35) inset,0 0 18px -4px rgba(106,92,255,.8);font-family:var(--geo);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;}
   .sc h3{font-size:17px;margin-bottom:9px;}
   .sc p{font-size:14px;color:var(--muted);}
-  @media(max-width:900px){.svc{grid-template-columns:1fr 1fr;}.sc,.sc:nth-child(n+4){grid-column:auto;}.sc:last-child{grid-column:1/-1;}}
+  @media(max-width:900px){.svc{grid-template-columns:1fr 1fr;}.sc,.sc:nth-child(4):nth-last-child(2),.sc:nth-child(5):last-child{grid-column:auto;}.sc:last-child:nth-child(odd){grid-column:1/-1;}}
   @media(max-width:600px){.svc{grid-template-columns:1fr;}}
 
   .proc{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;}
-  .step{padding-top:18px;border-top:2px solid var(--primary);}
-  .step .num{font-family:var(--mono);font-size:12px;color:var(--primary);margin-bottom:10px;}
+  .step{position:relative;padding-top:18px;border-top:1px solid var(--line-strong);}
+  .step .num{font-family:var(--mono);font-size:12px;color:var(--cyan);margin-bottom:10px;}
   .step h3{font-size:16px;margin-bottom:7px;}
   .step p{font-size:13.5px;color:var(--muted);}
   .after{margin-top:30px;font-size:16px;color:var(--muted);}
@@ -59,14 +59,14 @@
   .proof-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
   .proof-grid .pcard .in{padding:22px;}
   .proof-grid .pcard .outcome{font-size:12.5px;line-height:1.5;}
-  .more{display:inline-block;margin-top:26px;font-family:var(--mono);font-size:13px;color:var(--primary);}
-  .more:hover{color:var(--deep);}
+  .more{display:inline-block;margin-top:26px;font-size:14px;color:var(--primary);}
+  .more:hover{color:var(--cyan);}
   @media(max-width:900px){.proof-grid{grid-template-columns:1fr;}}
 
   .places{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;}
 
-  .details{font-style:normal;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px 24px;}
-  .details dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:16px;}
+  .details{font-style:normal;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px 24px;}
+  .details dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin-top:16px;}
   .details dt:first-child{margin-top:0;}
   .details dd{font-family:var(--geo);font-weight:600;font-size:15px;margin-top:3px;}
   .details a{color:var(--primary);}
@@ -151,16 +151,7 @@
     <p class="lede">{{ __('landing.proof_intro') }}</p>
     <div class="proof-grid">
       @foreach ($proof as $project)
-        <a class="pcard" href="{{ localized_route('project.show', $project->slug) }}">
-          <div class="in">
-            <h3>{{ $project->name }}</h3>
-            <div class="meta">{{ $project->year }}{{ $project->year && $project->client_name ? ' · ' : '' }}{{ $project->client_name }}</div>
-            @if ($project->localizedOutcome())<div class="outcome">↳ {{ $project->localizedOutcome() }}</div>@endif
-            @if (count($project->tagList()))
-              <div class="tags">@foreach ($project->tagList() as $t)<span class="tag">{{ $t }}</span>@endforeach</div>
-            @endif
-          </div>
-        </a>
+        @include('partials.landing-proof-card')
       @endforeach
     </div>
     <a class="more" href="{{ localized_route('work.index') }}">{{ __('landing.proof_all') }}</a>

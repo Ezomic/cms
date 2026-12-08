@@ -12,6 +12,8 @@ return [
     'lang_toggle_long' => 'Nederlands →',
 
     'hero_local_time' => 'local time, :city, NL',
+    'hero_card_label' => 'Who you would work with',
+    'hero_client_work' => 'Recent client work',
     'testimonial_aria' => 'Testimonial :number',
     'project_result_label' => 'Result',
 
@@ -19,9 +21,7 @@ return [
     'status_booked' => 'Currently booked',
     'status_available_from' => 'available from :date',
 
-    'hero_actions_primary' => 'Start a project →',
     'hero_actions_secondary' => 'See recent work',
-    'hero_download_cv' => 'Download CV ↓',
 
     'stack_headline' => 'One developer, the whole stack.',
     'stack_label' => 'Capabilities',
@@ -42,7 +42,7 @@ return [
 
     'contact_label' => 'Get in touch',
     'contact_headline' => 'Have a project in mind?',
-    'contact_lead' => 'Tell me what you\'re building and what\'s not working yet. I usually reply within one business day.',
+    'contact_lead' => 'Tell me what you\'re building and what\'s not working yet.',
     'book_call' => 'Book a 20 minute intro call',
     'book_call_promise' => 'I reply within one working day.',
     'contact_form_title' => 'Or send a message directly',
@@ -60,7 +60,6 @@ return [
     'contact_message' => 'What are you building?',
     'contact_message_hint' => 'Describe the project, any technical constraints, and your ideal timeline.',
     'contact_submit' => 'Send message →',
-    'contact_response_time' => 'I typically respond within 1 business day.',
     'contact_success' => 'Thanks, your message is in. I typically reply within 1 business day.',
 
     'contact_ack_subject' => 'Thanks, your message arrived',
@@ -69,12 +68,8 @@ return [
     'contact_ack_reply' => 'If it is urgent, reply to this email or write to :email directly.',
     'contact_ack_signoff' => 'Speak soon,',
 
-    'meta_availability_now' => 'Now',
-    'meta_availability_from' => 'From :date',
     'meta_languages' => 'NL / EN',
     'meta_remote' => 'Both, EU-wide',
-    'meta_based_in' => 'Based in',
-    'meta_availability' => 'Availability',
     'meta_languages_label' => 'Languages',
     'meta_remote_label' => 'Remote / on-site',
 
@@ -113,7 +108,7 @@ return [
 
     'ai_headline' => 'AI as a working method.',
     'ai_p1' => 'I work with AI assistants, but I do not sell them as a service. They take over the routine work, so a working prototype of the most important part can be running within days. I decide how it is put together and read and test every line myself. A proof of concept is not a finished product: real use still needs testing, security and review.',
-    'ai_p2' => ':tracker, my own tool for tracking work and bugs, had login by emailed code and data import and export on day one, and was live. I built a registration app for a school the same way.',
+    'ai_p2' => ':tracker, my own tool for tracking work and bugs, was live on day one, with login by emailed code and data import and export. I built a registration app for a school the same way.',
     'footer_built' => 'Built in the Netherlands.',
 
     'lang_toggle' => 'NL',
@@ -128,6 +123,7 @@ return [
     'breadcrumb_home' => 'Home',
     'breadcrumb_work' => 'Case studies',
 
+    'not_found_title' => 'Page not found',
     'not_found_headline' => 'Page not found.',
     'not_found_body' => 'The page you\'re looking for doesn\'t exist or has moved.',
     'not_found_home' => 'Go to homepage →',
@@ -135,11 +131,19 @@ return [
 
     'work_page_label' => 'Case studies',
     'work_page_headline' => 'All case studies.',
-    'work_filter_label' => 'Filter by tag:',
-    'work_filter_all' => 'All',
+    'work_page_intro' => 'Client work first, then the products I build and run myself. Open one to see the problem, what I built and what it changed.',
+    'work_tag_headline' => 'Case studies using :tag.',
+    'work_client_heading' => 'Client work',
+    'work_own_heading' => 'Own products',
+    'work_cta_headline' => 'Have a project like these?',
     'work_no_projects' => 'No case studies yet.',
-    'work_no_match' => 'No case studies match that filter.',
+    'own_product_label' => 'Own product',
+    'project_kind_label' => 'Type',
+    'project_cta_button_own' => 'Get in touch →',
 
+    'project_client_label' => 'Client',
+    'project_year_label' => 'Year',
+    'project_stack_label' => 'Stack',
     'project_eyebrow' => 'Case study',
     'project_github_link' => 'View source on GitHub →',
     'project_related_label' => 'More work',

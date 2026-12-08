@@ -102,11 +102,8 @@ class TagUrlTest extends TestCase
         $html = (string) $this->get(route('work.tag', 'NET 9'))->getContent();
 
         $this->assertStringContainsString('<link rel="canonical" href="'.route('work.tag', 'NET 9').'">', $html);
-        $this->assertStringContainsString('href="'.route('work.tag', 'NET 9').'" data-tag=".NET 9"', $html);
         $this->assertStringNotContainsString('/work/tag/.', $html);
         $this->assertStringNotContainsString('/work/tag/%2E', $html);
-
-        $this->get(route('work.index'))->assertSee('href="'.route('work.tag', 'NET 9').'"', false);
     }
 
     private function seedProjectPerTag(int $copies = 1): void

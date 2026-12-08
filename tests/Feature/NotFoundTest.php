@@ -34,6 +34,27 @@ class NotFoundTest extends TestCase
     {
         $response = $this->get('/this-page-does-not-exist');
 
-        $response->assertSee('<main class="wrap">', false);
+        $response->assertSee('<main id="main"', false);
+    }
+
+    public function test_404_page_uses_the_public_layout_with_the_brand_in_the_title(): void
+    {
+        $response = $this->get('/this-page-does-not-exist');
+
+        $response->assertNotFound();
+        $response->assertSee('<title>Page not found · Thijssen Software</title>', false);
+        $response->assertSee('<nav class="site">', false);
+        $response->assertSee('<footer class="site">', false);
+        $response->assertSee('<meta name="robots" content="noindex">', false);
+    }
+
+    public function test_dutch_404_page_is_in_dutch(): void
+    {
+        $response = $this->get('/nl/deze-pagina-bestaat-niet');
+
+        $response->assertNotFound();
+        $response->assertSee('<title>Pagina niet gevonden · Thijssen Software</title>', false);
+        $response->assertSee('Pagina niet gevonden.');
+        $response->assertSee('<html lang="nl">', false);
     }
 }
