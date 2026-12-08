@@ -5,7 +5,6 @@ return [
     'meta_description' => 'Freelance Laravel-ontwikkelaar die volledig remote werkt voor bedrijven in Nederland en België. Laravel- en Vue.js-applicaties bouwen en onderhouden.',
     'breadcrumb' => 'Laravel-ontwikkelaar remote',
     'footer_link' => 'Laravel-ontwikkelaar remote',
-    'home_link' => 'Remote Laravel-ontwikkelaar voor Nederland en België →',
 
     'hero_eyebrow' => 'Laravel-ontwikkelaar · Remote',
     'hero_headline' => 'Remote Laravel-ontwikkelaar voor Nederland en België.',

@@ -19,6 +19,8 @@ class HomeController extends Controller
 {
     use RecordsPageViews;
 
+    public const PROFILE_PHOTO = 'images/profile.jpg';
+
     public function index(): View
     {
         $this->recordPageView();
@@ -42,7 +44,31 @@ class HomeController extends Controller
             'skills' => collect($data['skills'])->map(fn ($items) => collect($items)->map(fn ($s) => (object) $s)),
             'projects' => collect($data['projects'])->map(fn ($p) => (object) $p),
             'testimonials' => collect($data['testimonials'])->map(fn ($t) => (object) $t),
+            'photo' => $this->profilePhoto(),
         ]);
+    }
+
+    /**
+     * The hero photo is a file dropped into public/images rather than an
+     * upload field: one owner, one photo. Without it the hero card shows
+     * initials instead.
+     *
+     * @return array{url: string, width: int, height: int}|null
+     */
+    private function profilePhoto(): ?array
+    {
+        $path = public_path(self::PROFILE_PHOTO);
+        $size = is_file($path) ? getimagesize($path) : false;
+
+        if ($size === false) {
+            return null;
+        }
+
+        return [
+            'url' => asset(self::PROFILE_PHOTO).'?v='.filemtime($path),
+            'width' => $size[0],
+            'height' => $size[1],
+        ];
     }
 
     /**

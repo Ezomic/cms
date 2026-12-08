@@ -12,6 +12,7 @@ return [
     'lang_toggle_long' => 'Nederlands →',
 
     'hero_local_time' => 'local time, :city, NL',
+    'hero_card_label' => 'Who you would work with',
     'testimonial_aria' => 'Testimonial :number',
     'project_result_label' => 'Result',
 
@@ -19,9 +20,7 @@ return [
     'status_booked' => 'Currently booked',
     'status_available_from' => 'available from :date',
 
-    'hero_actions_primary' => 'Start a project →',
     'hero_actions_secondary' => 'See recent work',
-    'hero_download_cv' => 'Download CV ↓',
 
     'stack_headline' => 'One developer, the whole stack.',
     'stack_label' => 'Capabilities',
@@ -42,7 +41,7 @@ return [
 
     'contact_label' => 'Get in touch',
     'contact_headline' => 'Have a project in mind?',
-    'contact_lead' => 'Tell me what you\'re building and what\'s not working yet. I usually reply within one business day.',
+    'contact_lead' => 'Tell me what you\'re building and what\'s not working yet.',
     'book_call' => 'Book a 20 minute intro call',
     'book_call_promise' => 'I reply within one working day.',
     'contact_form_title' => 'Or send a message directly',
@@ -60,7 +59,6 @@ return [
     'contact_message' => 'What are you building?',
     'contact_message_hint' => 'Describe the project, any technical constraints, and your ideal timeline.',
     'contact_submit' => 'Send message →',
-    'contact_response_time' => 'I typically respond within 1 business day.',
     'contact_success' => 'Thanks, your message is in. I typically reply within 1 business day.',
 
     'contact_ack_subject' => 'Thanks, your message arrived',
@@ -69,12 +67,8 @@ return [
     'contact_ack_reply' => 'If it is urgent, reply to this email or write to :email directly.',
     'contact_ack_signoff' => 'Speak soon,',
 
-    'meta_availability_now' => 'Now',
-    'meta_availability_from' => 'From :date',
     'meta_languages' => 'NL / EN',
     'meta_remote' => 'Both, EU-wide',
-    'meta_based_in' => 'Based in',
-    'meta_availability' => 'Availability',
     'meta_languages_label' => 'Languages',
     'meta_remote_label' => 'Remote / on-site',
 

@@ -1,6 +1,7 @@
 @php
     $bookingUrl = config('site.booking_url');
     $contactHref = $contactHref ?? '#contact';
+    $promise = $promise ?? true;
 @endphp
 <div class="book-call-wrap">
   @if ($bookingUrl)
@@ -12,5 +13,10 @@
       {{ __('site.book_call') }}
     </a>
   @endif
-  <span class="book-call-note">{{ __('site.book_call_promise') }}</span>
+  @isset($secondary)
+    <a class="btn sec" href="{{ $secondary['href'] }}">{{ $secondary['label'] }}</a>
+  @endisset
+  @if ($promise)
+    <span class="book-call-note">{{ __('site.book_call_promise') }}</span>
+  @endif
 </div>

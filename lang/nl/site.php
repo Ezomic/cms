@@ -12,6 +12,7 @@ return [
     'lang_toggle_long' => 'English →',
 
     'hero_local_time' => 'lokale tijd, :city, NL',
+    'hero_card_label' => 'Met wie je werkt',
     'testimonial_aria' => 'Referentie :number',
     'project_result_label' => 'Resultaat',
 
@@ -19,9 +20,7 @@ return [
     'status_booked' => 'Momenteel volgeboekt',
     'status_available_from' => 'beschikbaar vanaf :date',
 
-    'hero_actions_primary' => 'Start een project →',
     'hero_actions_secondary' => 'Bekijk projecten',
-    'hero_download_cv' => 'Download cv ↓',
 
     'stack_headline' => 'Eén ontwikkelaar, de volledige stack.',
     'stack_label' => 'Vaardigheden',
@@ -42,7 +41,7 @@ return [
 
     'contact_label' => 'Neem contact op',
     'contact_headline' => 'Een project in gedachten?',
-    'contact_lead' => 'Vertel me wat je bouwt en wat er niet werkt. Ik reageer doorgaans binnen één werkdag.',
+    'contact_lead' => 'Vertel me wat je bouwt en wat er niet werkt.',
     'book_call' => 'Plan een kennismaking van 20 minuten',
     'book_call_promise' => 'Ik reageer binnen één werkdag.',
     'contact_form_title' => 'Of stuur direct een bericht',
@@ -60,7 +59,6 @@ return [
     'contact_message' => 'Wat bouw je?',
     'contact_message_hint' => 'Beschrijf het project, eventuele technische vereisten en je gewenste planning.',
     'contact_submit' => 'Verstuur bericht →',
-    'contact_response_time' => 'Ik reageer doorgaans binnen één werkdag.',
     'contact_success' => 'Bedankt, je bericht is binnen. Ik reageer doorgaans binnen één werkdag.',
 
     'contact_ack_subject' => 'Bedankt, je bericht is binnen',
@@ -69,12 +67,8 @@ return [
     'contact_ack_reply' => 'Is het dringend? Beantwoord deze e-mail of mail direct naar :email.',
     'contact_ack_signoff' => 'Tot snel,',
 
-    'meta_availability_now' => 'Nu',
-    'meta_availability_from' => 'Vanaf :date',
     'meta_languages' => 'NL / EN',
     'meta_remote' => 'Beide, EU-breed',
-    'meta_based_in' => 'Gevestigd in',
-    'meta_availability' => 'Beschikbaarheid',
     'meta_languages_label' => 'Talen',
     'meta_remote_label' => 'Remote / op locatie',
 

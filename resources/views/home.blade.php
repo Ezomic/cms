@@ -25,14 +25,16 @@
   .hero .eyebrow{display:block;margin:22px 0 14px;}
   .hero h1{font-size:clamp(2.4rem,5.4vw,4rem);line-height:1.03;max-width:16ch;}
   .hero .sub{margin-top:22px;font-size:18px;color:var(--muted);max-width:48ch;}
-  .hero .sub-link{display:inline-block;margin-top:14px;font-family:var(--mono);font-size:13px;color:var(--primary);}
-  .hero .sub-link:hover{color:var(--deep);}
   .hero .hero-book{margin-top:30px;}
-  .hero .acts{margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
-  .facts{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px 24px;}
-  .facts dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:16px;}
-  .facts dt:first-child{margin-top:0;}
-  .facts dd{font-family:var(--geo);font-weight:600;font-size:15px;margin-top:3px;}
+  .hero-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;}
+  .who{display:flex;align-items:center;gap:14px;}
+  .avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;}
+  .avatar.mono{display:flex;align-items:center;justify-content:center;background:var(--soft);color:var(--deep);font-family:var(--geo);font-weight:700;font-size:22px;}
+  .who-name{font-family:var(--geo);font-weight:700;font-size:17px;}
+  .who-role{font-size:14px;color:var(--muted);}
+  .hero-quote{margin-top:20px;padding-top:18px;border-top:1px solid var(--line);}
+  .hero-quote blockquote{font-family:var(--geo);font-weight:500;font-size:17px;line-height:1.4;}
+  .hero-quote figcaption{margin-top:10px;font-size:13px;color:var(--muted);}
   @media(max-width:820px){.hero .grid{grid-template-columns:1fr;gap:28px;}}
 
   .stack-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
@@ -89,7 +91,6 @@
   .contact-form input:focus,.contact-form textarea:focus,.contact-form select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--soft);}
   .contact-form textarea{resize:vertical;min-height:120px;}
   .field-hint{font-family:var(--mono);font-size:11px;color:var(--faint);margin:10px 0 16px;}
-  .response-note{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:12px;}
   .honeypot{position:absolute;left:-9999px;top:-9999px;}
   .form-status{font-family:var(--mono);font-size:13px;padding:12px 16px;margin-bottom:20px;border:1px solid var(--ok);color:var(--ok);background:var(--ok-soft);border-radius:var(--r);}
   .has-error{border-color:var(--danger) !important;}
@@ -120,23 +121,28 @@
         <div class="eyebrow">{{ $profile->tagline }}</div>
         <h1>{{ $profile->hero_headline }}</h1>
         <p class="sub">{{ $profile->hero_subtext }}</p>
-        <a class="sub-link" href="{{ localized_route('landing.enschede') }}">{{ __('landing.home_link') }}</a>
-        <a class="sub-link" href="{{ localized_route('landing.remote') }}">{{ __('remote.home_link') }}</a>
-        <div class="hero-book">@include('partials.book-call')</div>
-        <div class="acts">
-          <a class="btn pri" href="#contact">{{ __('site.hero_actions_primary') }}</a>
-          <a class="btn sec" href="{{ localized_route('work.index') }}">{{ __('site.hero_actions_secondary') }}</a>
-          <a class="btn sec" href="{{ localized_route('cv') }}">{{ __('site.hero_download_cv') }}</a>
-        </div>
+        <div class="hero-book">@include('partials.book-call', ['secondary' => ['href' => localized_route('work.index'), 'label' => __('site.hero_actions_secondary')]])</div>
       </div>
-      <dl class="facts">
-        <dt>{{ __('site.meta_availability') }}</dt>
-        <dd>{{ $profile->available ? __('site.meta_availability_now') : __('site.meta_availability_from', ['date' => $profile->availability_from]) }}</dd>
-        <dt>{{ __('site.meta_based_in') }}</dt>
-        <dd>{{ $profile->city }}, NL</dd>
-        <dt>{{ __('site.meta_remote_label') }}</dt>
-        <dd>{{ __('site.meta_remote') }}</dd>
-      </dl>
+      @php $heroQuote = $testimonials->first(); @endphp
+      <aside class="hero-card" aria-label="{{ __('site.hero_card_label') }}">
+        <div class="who">
+          @if ($photo)
+            <img class="avatar" src="{{ $photo['url'] }}" width="{{ $photo['width'] }}" height="{{ $photo['height'] }}" alt="{{ $profile->name }}">
+          @else
+            <span class="avatar mono" aria-hidden="true">{{ collect(explode(' ', $profile->name))->map(fn ($part) => mb_substr($part, 0, 1))->take(2)->implode('') }}</span>
+          @endif
+          <div>
+            <div class="who-name">{{ $profile->name }}</div>
+            <div class="who-role">Thijssen Software</div>
+          </div>
+        </div>
+        @if ($heroQuote)
+          <figure class="hero-quote">
+            <blockquote>&ldquo;{{ $heroQuote->quote }}&rdquo;</blockquote>
+            <figcaption>{{ $heroQuote->author_name }}{{ $heroQuote->author_role ? ', '.$heroQuote->author_role : '' }}{{ $heroQuote->company_name ? ' · '.$heroQuote->company_name : '' }}</figcaption>
+          </figure>
+        @endif
+      </aside>
     </div>
   </div>
 </header>
@@ -229,12 +235,13 @@
   </div>
 </section>
 
-@if ($testimonials->isNotEmpty())
+@php $moreQuotes = $testimonials->slice(1)->values(); @endphp
+@if ($moreQuotes->isNotEmpty())
 <section class="block">
   <div class="wrap">
     <div class="testi" id="testimonial-carousel">
       <div class="testi-slides">
-        @foreach ($testimonials as $i => $testimonial)
+        @foreach ($moreQuotes as $i => $testimonial)
           <div class="testi-slide {{ $i === 0 ? 'active' : '' }}" @if($i > 0) aria-hidden="true" @endif>
             <span class="quote-mark">&ldquo;</span>
             <blockquote>{{ $testimonial->quote }}</blockquote>
@@ -242,9 +249,9 @@
           </div>
         @endforeach
       </div>
-      @if ($testimonials->count() > 1)
+      @if ($moreQuotes->count() > 1)
         <div class="carousel-dots">
-          @foreach ($testimonials as $i => $t)
+          @foreach ($moreQuotes as $i => $t)
             <button class="carousel-dot" data-index="{{ $i }}" aria-label="{{ __('site.testimonial_aria', ['number' => $i + 1]) }}" style="background:{{ $i === 0 ? 'var(--primary)' : 'var(--line-strong)' }};"></button>
           @endforeach
         </div>
@@ -274,7 +281,7 @@
       <h2>{{ __('site.contact_headline') }}</h2>
       <p class="lead">{{ __('site.contact_lead') }}</p>
 
-      <div class="contact-book">@include('partials.book-call')</div>
+      <div class="contact-book">@include('partials.book-call', ['promise' => false])</div>
 
       <div class="contact-links">
         @if ($profile->email)
@@ -330,14 +337,11 @@
           @error('message')<div class="field-error" id="error-message">{{ $message }}</div>@enderror
           <div class="field-hint" id="message-hint">{{ __('site.contact_message_hint') }}</div>
           <button class="btn pri" type="submit">{{ __('site.contact_submit') }}</button>
-          <p class="response-note">{{ __('site.contact_response_time') }}</p>
         </form>
       </div>
     </div>
 
     <div class="meta-box">
-      <div><span>{{ __('site.meta_based_in') }}</span><strong>{{ $profile->city }}, NL</strong></div>
-      <div><span>{{ __('site.meta_availability') }}</span><strong>{{ $profile->available ? __('site.meta_availability_now') : __('site.meta_availability_from', ['date' => $profile->availability_from]) }}</strong></div>
       <div><span>{{ __('site.meta_languages_label') }}</span><strong>{{ __('site.meta_languages') }}</strong></div>
       <div><span>{{ __('site.meta_remote_label') }}</span><strong>{{ __('site.meta_remote') }}</strong></div>
     </div>

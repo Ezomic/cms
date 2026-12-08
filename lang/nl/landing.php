@@ -5,7 +5,6 @@ return [
     'meta_description' => 'App- of softwareontwikkelaar nodig in Enschede, Twente of Overijssel? Ik bouw en onderhoud web-apps in Laravel en Vue.js, op locatie of remote.',
     'breadcrumb' => 'App- en Laravel-ontwikkelaar in Enschede',
     'footer_link' => 'App- en Laravel-ontwikkelaar in Enschede',
-    'home_link' => 'Freelance app- en Laravel-ontwikkelaar in Enschede →',
 
     'hero_eyebrow' => 'App- en softwareontwikkelaar · Enschede',
     'hero_headline' => 'Freelance app- en Laravel-ontwikkelaar in Enschede en Twente.',

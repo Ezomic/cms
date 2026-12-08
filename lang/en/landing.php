@@ -5,7 +5,6 @@ return [
     'meta_description' => 'Need an app or software developer in Enschede, Twente or Overijssel? I build and maintain web apps in Laravel and Vue.js, on site or remote.',
     'breadcrumb' => 'App and Laravel developer in Enschede',
     'footer_link' => 'App and Laravel developer in Enschede',
-    'home_link' => 'Freelance app and Laravel developer in Enschede →',
 
     'hero_eyebrow' => 'App and software developer · Enschede',
     'hero_headline' => 'Freelance app and Laravel developer in Enschede and Twente.',
