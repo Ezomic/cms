@@ -93,15 +93,15 @@
     @endif
   </header>
 
-  @if ($project->image)
-    <img class="cover" src="{{ $project->imageUrl() }}" alt="{{ $project->imageAlt() }}" fetchpriority="high" decoding="async">
-  @endif
-
   @if ($project->localizedOutcome())
     <div class="outcome-callout">
       <strong>{{ __('site.project_result_label') }}</strong>
       {{ $project->localizedOutcome() }}
     </div>
+  @endif
+
+  @if ($project->image)
+    <img class="cover" src="{{ $project->imageUrl() }}" alt="{{ $project->imageAlt() }}" fetchpriority="high" decoding="async">
   @endif
 
   <div class="body-content">
