@@ -6,6 +6,7 @@ use App\Http\Controllers\HomeController;
 use App\Models\Profile;
 use App\Models\Testimonial;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class HomeHeroTest extends TestCase
@@ -104,6 +105,13 @@ class HomeHeroTest extends TestCase
         }
 
         $this->assertMatchesRegularExpression('#<img class="avatar" src="http://localhost/images/profile\.jpg\?v=\d+" width="120" height="90"#', $hero);
+    }
+
+    public function test_a_home_cache_written_by_the_previous_release_is_not_read(): void
+    {
+        Cache::forever('home.page.data.en', ['profile' => [], 'skills' => [], 'projects' => [['name' => 'Old shape', 'slug' => 'x']], 'testimonials' => []]);
+
+        $this->get('/')->assertOk()->assertDontSee('Old shape');
     }
 
     public function test_each_fact_appears_once_on_the_home_page(): void

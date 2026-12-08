@@ -73,7 +73,7 @@ never fires on merge to `main`.
 
 | Route | Name | Controller method | Notes |
 |-------|------|-------------------|-------|
-| `GET /` | `home` | `HomeController@index` | Data cached forever, per locale, under `home.page.data.{en,nl}` |
+| `GET /` | `home` | `HomeController@index` | Data cached forever, per locale, under `home.page.v2.{en,nl}` |
 | `GET /work` | `work.index` | `HomeController@work` | Archive with client-side JS tag filter |
 | `GET /work/tag/{tag}` | `work.tag` | `HomeController@workTag` | Server-rendered tag filter page for SEO; 404 if tag doesn't exist |
 | `GET /work/{project:slug}` | `project.show` | `HomeController@project` | 404 if not published |
@@ -148,7 +148,7 @@ The admin group also carries `HandleInertiaRequests`; it is **not** in the globa
 
 **Model concerns** (`app/Concerns/`)
 
-- **`BustsHomeCache`**: `saved`/`deleted` hooks forget both `home.page.data.en` and `home.page.data.nl`
+- **`BustsHomeCache`**: `saved`/`deleted` hooks forget both `home.page.v2.en` and `home.page.v2.nl`
 - **`LogsActivity`**: `created`/`updated`/`deleted` hooks write to `activity_logs`
 - **`HasLocalizedContent`**: `localized($field)` returns the `_nl` column when locale is `nl` and it's filled, else the base column
 
@@ -251,8 +251,14 @@ Shared partials live in `resources/views/partials/` (`seo`, `fonts`, `public-nav
 
 ### Caching
 
-The home page data is cached forever, **keyed per locale**, under `home.page.data.en` /
-`home.page.data.nl` (translatable fields are resolved to the locale before caching).
+The home page data is cached forever, **keyed per locale**, under `home.page.v2.en` /
+`home.page.v2.nl` (translatable fields are resolved to the locale before caching).
+
+**Bump the version in the key whenever the cached array gains or loses a field the views read.**
+`app-deploy` runs migrations before it switches `current`, so the old release keeps serving and
+re-warming its own key during a deploy; a new key is the only way the new views never read the
+old shape (CMS-165 moved `data` to `v2` for `client_label` and `image_size`). Change it in
+`HomeController::index`, `BustsHomeCache` and `HandlesReordering` together.
 
 **Critical**: the cache stores **plain arrays** (`->toArray()`), not Eloquent model instances.
 Storing models directly causes `__PHP_Incomplete_Class` errors on deserialization in this
@@ -416,7 +422,7 @@ php artisan test --filter ProjectTest
 
 5. **OG cache orphaning**: stale OG image cache keys accumulate in the SQLite cache table. Prune
    them with `og:prune-cache` (scheduled weekly), not `Cache::flush()`, which would also clear
-   `home.page.data.{en,nl}` and break the home page until the next request warms it.
+   `home.page.v2.{en,nl}` and break the home page until the next request warms it.
 
 6. **i18n files**: adding a new string requires adding the key to both the `en` and `nl` files,
    otherwise Blade silently renders the raw `site.key` string.

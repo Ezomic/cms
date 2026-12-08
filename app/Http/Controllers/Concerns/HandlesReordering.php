@@ -33,8 +33,8 @@ trait HandlesReordering
         });
 
         // A query-builder update fires no model events, so BustsHomeCache never sees it.
-        Cache::forget('home.page.data.en');
-        Cache::forget('home.page.data.nl');
+        Cache::forget('home.page.v2.en');
+        Cache::forget('home.page.v2.nl');
 
         return response()->noContent();
     }

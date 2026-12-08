@@ -38,7 +38,7 @@ class HomeController extends Controller
         // locale before caching, so each key holds one language's copy.
         $locale = app()->getLocale();
 
-        $data = Cache::rememberForever("home.page.data.{$locale}", fn (): array => $this->homePageData());
+        $data = Cache::rememberForever("home.page.v2.{$locale}", fn (): array => $this->homePageData());
 
         return view('home', [
             'profile' => (object) $data['profile'],
