@@ -319,9 +319,14 @@ send is wrapped in try/catch: the submission is saved to the admin inbox first, 
 is logged without breaking the visitor's success response.
 
 The weekly digest (CMS-122) is queued. `digest:weekly` runs Mondays at 07:00 (UTC) and queues one
-email to the profile address for the Monday-to-Sunday week that just ended: page views against the
-week before, top 5 paths, top 5 referrer hosts and unread enquiries. A week with no views and no
-unread enquiries sends nothing. A failure to queue is reported and the command still exits 0.
+email to the profile address for the Monday-to-Sunday week that just ended. It leads with leads:
+enquiries received and calls booked (not cancelled) against the week before, plus unread
+enquiries. Then visits from search engines against the week before (`App\Support\SearchEngines`
+classifies the stored referrer host), the top 5 pages they landed on, and the top 5 other referring
+sites. The raw page view total is only a footnote: it is mostly direct visits, a share of them bots
+posing as browsers, so it swings for reasons content does not cause. A week with no views, no
+enquiries, no bookings and no unread enquiries sends nothing. A failure to queue is reported and the
+command still exits 0.
 
 ### Images
 

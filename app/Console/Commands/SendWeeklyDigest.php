@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Mail\WeeklyDigest;
+use App\Models\Booking;
 use App\Models\ContactSubmission;
 use App\Models\PageView;
 use App\Models\Profile;
+use App\Support\SearchEngines;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
 
@@ -19,7 +22,7 @@ class SendWeeklyDigest extends Command
 {
     protected $signature = 'digest:weekly';
 
-    protected $description = 'Queue an email to the profile address summarising last week\'s traffic and unread enquiries';
+    protected $description = 'Queue an email to the profile address summarising last week\'s leads and search traffic';
 
     public function handle(): int
     {
@@ -36,13 +39,26 @@ class SendWeeklyDigest extends Command
         $end = now()->toImmutable()->startOfWeek(CarbonInterface::MONDAY);
         $start = $end->subWeek();
 
+        $traffic = $this->traffic($start, $end);
+        $previousTraffic = $this->traffic($start->subWeek(), $start);
+
+        // Leads and search visits lead the email. The raw page view total is
+        // mostly "direct" visits, a share of them automated traffic posing as
+        // browsers, so it swings week to week for reasons no content change
+        // causes. It stays, as a footnote, for spotting a bot spike.
         $digest = new WeeklyDigest(
             period: $this->period($start, $end->subDay()),
-            views: $this->pageViews($start, $end)->count(),
-            previousViews: $this->pageViews($start->subWeek(), $start)->count(),
-            topPaths: $this->topPaths($start, $end),
-            topReferrers: $this->topReferrers($start, $end),
+            enquiries: ContactSubmission::where('created_at', '>=', $start)->where('created_at', '<', $end)->count(),
+            previousEnquiries: ContactSubmission::where('created_at', '>=', $start->subWeek())->where('created_at', '<', $start)->count(),
+            bookings: $this->bookings($start, $end),
+            previousBookings: $this->bookings($start->subWeek(), $start),
             unreadEnquiries: ContactSubmission::whereNull('read_at')->count(),
+            searchViews: $this->searchViews($traffic),
+            previousSearchViews: $this->searchViews($previousTraffic),
+            searchPages: $this->searchPages($traffic),
+            referrals: $this->referrals($traffic),
+            views: $this->total($traffic),
+            previousViews: $this->total($previousTraffic),
         );
 
         if ($digest->isQuiet()) {
@@ -68,11 +84,28 @@ class SendWeeklyDigest extends Command
     }
 
     /**
-     * @return Builder<PageView>
+     * Page views in the window, counted per path and referrer host. Small
+     * enough on a portfolio site to classify the hosts in PHP, which keeps
+     * the search engine list out of SQL.
+     *
+     * @return Collection<int, array{path: string, host: string, views: int}>
      */
-    private function pageViews(CarbonImmutable $from, CarbonImmutable $until): Builder
+    private function traffic(CarbonImmutable $from, CarbonImmutable $until): Collection
     {
-        return PageView::where('created_at', '>=', $from)->where('created_at', '<', $until);
+        /** @var Builder<PageView> $query */
+        $query = PageView::where('created_at', '>=', $from)->where('created_at', '<', $until);
+
+        return $query
+            ->selectRaw('path, referrer_host, count(*) as views')
+            ->groupBy('path', 'referrer_host')
+            ->toBase()
+            ->get()
+            ->map(fn (object $row): array => [
+                'path' => is_string($row->path ?? null) ? $row->path : '',
+                'host' => is_string($row->referrer_host ?? null) ? $row->referrer_host : PageView::DIRECT,
+                'views' => $this->toInt($row->views ?? 0),
+            ])
+            ->values();
     }
 
     private function period(CarbonImmutable $first, CarbonImmutable $last): string
@@ -87,36 +120,82 @@ class SendWeeklyDigest extends Command
     }
 
     /**
-     * @return list<array{path: string, views: int}>
+     * Calls booked in the window that are still on.
      */
-    private function topPaths(CarbonImmutable $start, CarbonImmutable $end): array
+    private function bookings(CarbonImmutable $from, CarbonImmutable $until): int
     {
-        return array_values($this->pageViews($start, $end)
-            ->selectRaw('path, count(*) as views')
-            ->groupBy('path')
-            ->orderByDesc('views')
-            ->orderBy('path')
-            ->limit(5)
-            ->pluck('views', 'path')
-            ->map(fn (mixed $views, mixed $path): array => ['path' => (string) $path, 'views' => $this->toInt($views)])
-            ->all());
+        return Booking::where('booked_at', '>=', $from)
+            ->where('booked_at', '<', $until)
+            ->whereNull('cancelled_at')
+            ->count();
     }
 
     /**
+     * @param  Collection<int, array{path: string, host: string, views: int}>  $traffic
+     */
+    private function total(Collection $traffic): int
+    {
+        return $this->toInt($traffic->sum('views'));
+    }
+
+    /**
+     * @param  Collection<int, array{path: string, host: string, views: int}>  $traffic
+     */
+    private function searchViews(Collection $traffic): int
+    {
+        return $this->toInt($traffic->filter(fn (array $row): bool => SearchEngines::isSearchEngine($row['host']))->sum('views'));
+    }
+
+    /**
+     * The pages search engines sent visitors to: where new copy is landing.
+     *
+     * @param  Collection<int, array{path: string, host: string, views: int}>  $traffic
+     * @return list<array{path: string, views: int}>
+     */
+    private function searchPages(Collection $traffic): array
+    {
+        $top = $this->top($traffic->filter(fn (array $row): bool => SearchEngines::isSearchEngine($row['host'])), 'path');
+
+        return array_map(fn (array $row): array => ['path' => $row['name'], 'views' => $row['views']], $top);
+    }
+
+    /**
+     * Other sites linking here: neither direct nor a search engine.
+     *
+     * @param  Collection<int, array{path: string, host: string, views: int}>  $traffic
      * @return list<array{host: string, views: int}>
      */
-    private function topReferrers(CarbonImmutable $start, CarbonImmutable $end): array
+    private function referrals(Collection $traffic): array
     {
-        return array_values($this->pageViews($start, $end)
-            ->selectRaw('referrer_host, count(*) as views')
-            ->whereNotNull('referrer_host')
-            ->groupBy('referrer_host')
-            ->orderByDesc('views')
-            ->orderBy('referrer_host')
-            ->limit(5)
-            ->pluck('views', 'referrer_host')
-            ->map(fn (mixed $views, mixed $host): array => ['host' => (string) $host, 'views' => $this->toInt($views)])
-            ->all());
+        $top = $this->top($traffic->reject(fn (array $row): bool => $row['host'] === PageView::DIRECT || SearchEngines::isSearchEngine($row['host'])), 'host');
+
+        return array_map(fn (array $row): array => ['host' => $row['name'], 'views' => $row['views']], $top);
+    }
+
+    /**
+     * The five biggest groups by views, ties broken alphabetically.
+     *
+     * @param  Collection<int, array{path: string, host: string, views: int}>  $rows
+     * @param  'path'|'host'  $key
+     * @return list<array{name: string, views: int}>
+     */
+    private function top(Collection $rows, string $key): array
+    {
+        $totals = [];
+
+        foreach ($rows as $row) {
+            $totals[$row[$key]] = ($totals[$row[$key]] ?? 0) + $row['views'];
+        }
+
+        $top = [];
+
+        foreach ($totals as $name => $views) {
+            $top[] = ['name' => (string) $name, 'views' => $views];
+        }
+
+        usort($top, fn (array $a, array $b): int => [$b['views'], $a['name']] <=> [$a['views'], $b['name']]);
+
+        return array_slice($top, 0, 5);
     }
 
     private function toInt(mixed $value): int

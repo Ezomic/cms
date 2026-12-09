@@ -16,21 +16,30 @@ use Illuminate\Mail\Mailables\Envelope;
 class WeeklyDigest extends Mailable implements ShouldQueue
 {
     /**
-     * @param  list<array{path: string, views: int}>  $topPaths
-     * @param  list<array{host: string, views: int}>  $topReferrers
+     * @param  list<array{path: string, views: int}>  $searchPages
+     * @param  list<array{host: string, views: int}>  $referrals
      */
     public function __construct(
         public string $period,
+        public int $enquiries,
+        public int $previousEnquiries,
+        public int $bookings,
+        public int $previousBookings,
+        public int $unreadEnquiries,
+        public int $searchViews,
+        public int $previousSearchViews,
+        public array $searchPages,
+        public array $referrals,
         public int $views,
         public int $previousViews,
-        public array $topPaths,
-        public array $topReferrers,
-        public int $unreadEnquiries,
     ) {}
 
     public function isQuiet(): bool
     {
-        return $this->views === 0 && $this->unreadEnquiries === 0;
+        return $this->views === 0
+            && $this->enquiries === 0
+            && $this->bookings === 0
+            && $this->unreadEnquiries === 0;
     }
 
     public function envelope(): Envelope
