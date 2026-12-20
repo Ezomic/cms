@@ -6,6 +6,7 @@ namespace App\Models;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -45,6 +46,30 @@ use Illuminate\Database\Eloquent\Model;
 ])]
 class Booking extends Model
 {
+    /**
+     * Chronos may send a uuid in either case. MySQL compared it
+     * case-insensitively, SQLite does not, and PostgreSQL stores it in a
+     * native uuid column that always reads back lowercase. Storing it
+     * lowercase on every write keeps a lookup by the lowercase spelling
+     * exact on all three (CMS-166).
+     *
+     * @return Attribute<string, string>
+     */
+    protected function uuid(): Attribute
+    {
+        return Attribute::make(set: fn (string $value): string => self::normaliseUuid($value));
+    }
+
+    public static function normaliseUuid(string $uuid): string
+    {
+        return strtolower(trim($uuid));
+    }
+
+    public static function findByUuid(string $uuid): ?self
+    {
+        return static::firstWhere('uuid', self::normaliseUuid($uuid));
+    }
+
     /**
      * @return array<string, string>
      */

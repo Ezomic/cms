@@ -32,7 +32,7 @@ class RecordChronosBooking
     private function record(string $event, array $data): void
     {
         $attributes = [...$this->attributes($data), 'cancelled_at' => $this->cancelledAt($event, $data)];
-        $booking = Booking::firstWhere('uuid', $attributes['uuid']);
+        $booking = Booking::findByUuid((string) $data['uuid']);
 
         if ($booking === null) {
             Booking::create($attributes);
@@ -72,9 +72,9 @@ class RecordChronosBooking
     private function attributes(array $data): array
     {
         return [
-            // MySQL compares the unique uuid case-insensitively, SQLite does
-            // not. One spelling keeps the lookup the same on both.
-            'uuid' => strtolower((string) $data['uuid']),
+            // Written and looked up in one spelling, so the match does not
+            // depend on the driver's collation (see Booking::uuid()).
+            'uuid' => Booking::normaliseUuid((string) $data['uuid']),
             'type' => $data['type'],
             'starts_at' => $this->time((string) $data['starts_at']),
             'ends_at' => $this->time((string) $data['ends_at']),

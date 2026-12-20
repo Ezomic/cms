@@ -13,13 +13,23 @@ class BackupDatabase extends Command
     protected $description = 'Back up the database to storage/app/backups, pruning older backups';
 
     /**
-     * Local development runs SQLite and production runs MySQL, so this handles
+     * Local development runs SQLite and production ran MySQL, so this handles
      * both rather than assuming the local shape (CMS-111).
+     *
+     * On PostgreSQL it does nothing: the server's nightly backup dumps every
+     * app database there, so a second, local copy would only duplicate it and
+     * need a pg_dump that matches the server's major version (CMS-166).
      */
     public function handle(): int
     {
         $connection = config('database.default');
         $driver = config('database.connections.'.(is_string($connection) ? $connection : '').'.driver');
+
+        if ($driver === 'pgsql') {
+            $this->info('Skipped: PostgreSQL is backed up by the server\'s nightly backup, not by this command.');
+
+            return self::SUCCESS;
+        }
 
         $backupDir = storage_path('app/backups');
         File::ensureDirectoryExists($backupDir);
@@ -39,7 +49,7 @@ class BackupDatabase extends Command
 
     private function unsupported(mixed $driver): int
     {
-        $this->error('backup:database supports sqlite and mysql only ('.(is_string($driver) ? $driver : 'unknown').' configured).');
+        $this->error('backup:database supports sqlite and mysql, and leaves pgsql to the server backup ('.(is_string($driver) ? $driver : 'unknown').' configured).');
 
         return self::FAILURE;
     }

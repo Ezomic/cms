@@ -183,13 +183,42 @@ class BackupDatabaseTest extends TestCase
         File::delete($source);
     }
 
-    public function test_it_rejects_an_unsupported_driver(): void
+    public function test_it_skips_postgres_cleanly_and_leaves_it_to_the_server_backup(): void
     {
         Config::set('database.default', 'pgsql');
         Config::set('database.connections.pgsql.driver', 'pgsql');
+        Process::fake();
 
         $this->artisan('backup:database')
-            ->expectsOutputToContain('supports sqlite and mysql only')
+            ->expectsOutputToContain('Skipped: PostgreSQL is backed up by the server')
+            ->assertExitCode(0);
+
+        Process::assertNothingRan();
+        $this->assertDirectoryDoesNotExist($this->backupDir);
+    }
+
+    public function test_postgres_leaves_existing_backups_alone(): void
+    {
+        File::ensureDirectoryExists($this->backupDir);
+        foreach (['a', 'b', 'c'] as $name) {
+            File::put($this->backupDir."/backup-{$name}.sql.gz", 'x');
+        }
+
+        Config::set('database.default', 'pgsql');
+        Config::set('database.connections.pgsql.driver', 'pgsql');
+
+        $this->artisan('backup:database --keep=1')->assertExitCode(0);
+
+        $this->assertCount(3, File::files($this->backupDir));
+    }
+
+    public function test_it_rejects_an_unsupported_driver(): void
+    {
+        Config::set('database.default', 'sqlsrv');
+        Config::set('database.connections.sqlsrv.driver', 'sqlsrv');
+
+        $this->artisan('backup:database')
+            ->expectsOutputToContain('supports sqlite and mysql')
             ->assertExitCode(1);
     }
 

@@ -35,6 +35,10 @@ class UserController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        // Lowercased before the unique check, which compares case-sensitively
+        // on PostgreSQL and SQLite (CMS-166).
+        $request->merge(['email' => User::normaliseEmail($request->string('email')->toString())]);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
@@ -61,6 +65,10 @@ class UserController extends Controller
 
     public function update(Request $request, User $user): RedirectResponse
     {
+        // Lowercased before the unique check, which compares case-sensitively
+        // on PostgreSQL and SQLite (CMS-166).
+        $request->merge(['email' => User::normaliseEmail($request->string('email')->toString())]);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
