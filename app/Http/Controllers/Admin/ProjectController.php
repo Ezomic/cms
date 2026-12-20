@@ -61,8 +61,8 @@ class ProjectController extends Controller
 
         $projects = Project::ordered()
             ->when($search, fn ($query) => $query->where(function ($query) use ($search) {
-                $query->where('name', 'like', "%{$search}%")
-                    ->orWhere('client_name', 'like', "%{$search}%");
+                $query->whereLike('name', "%{$search}%")
+                    ->orWhereLike('client_name', "%{$search}%");
             }))
             ->paginate(10)
             ->withQueryString()

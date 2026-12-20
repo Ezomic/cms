@@ -15,7 +15,7 @@ class BootstrapPasskeyLogin extends Command
 
     public function handle(): int
     {
-        $user = User::where('email', $this->argument('email'))->first();
+        $user = User::findByEmail($this->argument('email'));
 
         if (! $user) {
             $this->error('No admin account found with that email.');

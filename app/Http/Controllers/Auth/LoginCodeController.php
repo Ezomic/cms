@@ -19,7 +19,7 @@ class LoginCodeController extends Controller
         $request->validate(['email' => ['required', 'email', 'max:255']]);
 
         $email = $request->string('email')->toString();
-        $user = User::where('email', $email)->first();
+        $user = User::findByEmail($email);
 
         if ($user) {
             $sendLoginCode->handle($user);
@@ -47,7 +47,7 @@ class LoginCodeController extends Controller
         ]);
 
         $email = $request->string('email')->toString();
-        $user = User::where('email', $email)->first();
+        $user = User::findByEmail($email);
 
         if ($user && $verifyLoginCode->handle($user, $request->string('code')->toString())) {
             Auth::login($user);

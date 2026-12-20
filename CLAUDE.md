@@ -20,9 +20,12 @@ data migration, but nothing in `app/` references the model.
 ## Stack
 
 - **PHP 8.4, Laravel 13**
-- **SQLite locally**, single file at `database/database.sqlite`. **Production runs MySQL**
-  (database `cms` on `127.0.0.1`). Do not assume SQLite when writing anything that touches the
-  database directly rather than going through Eloquent.
+- **SQLite locally**, single file at `database/database.sqlite`. **Production moves to
+  PostgreSQL 18** (CMS-166, runbook in `docs/postgres-migration.md`); until the copy it still runs
+  MySQL, which keeps working but is no longer tested. Do not assume SQLite when writing anything
+  that touches the database directly rather than going through Eloquent. String comparison is
+  case-sensitive on SQLite and PostgreSQL: search with `whereLike` (ilike on PostgreSQL), and
+  normalise values that must match in any case (`User::findByEmail`, `Booking::findByUuid`).
 - **Inertia 3 + Vue 3 + TypeScript** for the admin (`inertiajs/inertia-laravel`, `@inertiajs/vue3`)
 - **Tailwind CSS v4** (`@tailwindcss/vite`) for the admin; the public Blade views use inline
   `<style>` blocks with CSS custom properties instead
@@ -373,7 +376,8 @@ written from now on is affected; historical rows were left alone.
 the 14 most recent (`--keep`). Since CMS-111 it handles both drivers: on SQLite it copies the
 database file to `backup-<timestamp>.sqlite`, and on MySQL it runs
 `mysqldump --single-transaction --no-tablespaces` and gzips the result to
-`backup-<timestamp>.sql.gz`. Scheduled daily in `routes/console.php`, alongside `og:prune-cache`
+`backup-<timestamp>.sql.gz`. On PostgreSQL it logs "Skipped" and exits 0: the server's
+nightly `app-backup` dumps the database (CMS-166). Scheduled daily in `routes/console.php`, alongside `og:prune-cache`
 (weekly) and `page-views:prune` (daily). Each scheduled task appends output to
 `storage/logs/schedule.log`, because `cms-schedule.service` sets `StandardOutput=null`: "no
 scheduled commands are ready to run" every minute is noise, so only the journal's errors survive.
@@ -404,6 +408,11 @@ php artisan test --filter ProjectTest
 - `RefreshDatabase` + `Cache::flush()` in `TestCase::setUp()`
 - Tests run against **in-memory SQLite** (`phpunit.xml` sets `DB_DATABASE=:memory:`), not the dev
   database file
+- The same suite runs on **PostgreSQL** with `phpunit.pgsql.xml` (CI has a job for it). Locally:
+  `docker run -d --rm --name cms-pg-test -e POSTGRES_PASSWORD=test -e POSTGRES_DB=cms_test -p 55443:5432 postgres:18`,
+  then `vendor/bin/phpunit --configuration=phpunit.pgsql.xml` (not `php artisan test
+  --configuration=...`, which passes the flag twice). Ids come from sequences that do not roll
+  back between tests, so never assume a fresh row gets id 1
 - Soft-deleted records: use `assertSoftDeleted`, not `assertDatabaseMissing`
 - No database mocking, use factories or direct model creation
 - Admin screens: `Admin/ScreensRenderTest` asserts every route renders its expected Inertia page

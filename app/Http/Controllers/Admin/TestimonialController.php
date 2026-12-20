@@ -26,8 +26,8 @@ class TestimonialController extends Controller
 
         $testimonials = Testimonial::latest()
             ->when($search, fn ($query) => $query->where(function ($query) use ($search) {
-                $query->where('quote', 'like', "%{$search}%")
-                    ->orWhere('author_name', 'like', "%{$search}%");
+                $query->whereLike('quote', "%{$search}%")
+                    ->orWhereLike('author_name', "%{$search}%");
             }))
             ->paginate(10)
             ->withQueryString()

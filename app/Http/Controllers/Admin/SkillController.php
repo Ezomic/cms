@@ -34,8 +34,8 @@ class SkillController extends Controller
 
         $skills = Skill::ordered()
             ->when($search, fn ($query) => $query->where(function ($query) use ($search) {
-                $query->where('name', 'like', "%{$search}%")
-                    ->orWhere('category', 'like', "%{$search}%");
+                $query->whereLike('name', "%{$search}%")
+                    ->orWhereLike('category', "%{$search}%");
             }))
             ->get()
             ->map(fn (Skill $skill) => [

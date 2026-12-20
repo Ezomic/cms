@@ -34,10 +34,15 @@ class Profile extends Model
      * model's attributes (not just 'id'); otherwise code that reads the
      * model as a plain array (e.g. for caching) sees missing keys instead
      * of nulls, since Eloquent only refetches attributes on ->refresh().
+     *
+     * Unguarded because id is not fillable: a guarded create would drop it
+     * and take the next value from the sequence. SQLite happened to hand out
+     * 1 again after each test's rollback; PostgreSQL sequences do not roll
+     * back, so the row would get a different id on every call (CMS-166).
      */
     public static function current(): self
     {
-        $profile = static::firstOrCreate(['id' => 1]);
+        $profile = static::unguarded(fn () => static::firstOrCreate(['id' => 1]));
 
         if ($profile->wasRecentlyCreated) {
             $profile->refresh();

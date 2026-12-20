@@ -9,6 +9,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -452,6 +453,43 @@ class ChronosBookingWebhookTest extends TestCase
 
         $this->assertSame(self::UUID, $booking->uuid);
         $this->assertNotNull($booking->cancelled_at);
+    }
+
+    public function test_an_uppercase_uuid_is_stored_lowercase_and_matched_by_a_later_lowercase_one(): void
+    {
+        $this->send($this->payload(overrides: ['uuid' => strtoupper(self::UUID)]))->assertNoContent();
+        $this->send($this->payload('booking.cancelled'))->assertNoContent();
+
+        $this->assertSame(1, Booking::count());
+        $this->assertSame(self::UUID, DB::table('bookings')->value('uuid'));
+        $this->assertNotNull(Booking::sole()->cancelled_at);
+    }
+
+    public function test_the_uuid_is_normalised_on_every_write_and_lookup(): void
+    {
+        $booking = Booking::create([...$this->bookingAttributes(), 'uuid' => ' '.strtoupper(self::UUID).' ']);
+
+        $this->assertSame(self::UUID, DB::table('bookings')->where('id', $booking->id)->value('uuid'));
+        $this->assertTrue($booking->is(Booking::findByUuid(strtoupper(self::UUID))));
+        $this->assertTrue($booking->is(Booking::findByUuid(self::UUID)));
+        $this->assertNull(Booking::findByUuid('0193a6c2-7b1e-7c4a-9f0e-000000000000'));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function bookingAttributes(): array
+    {
+        return [
+            'type' => 'intro',
+            'starts_at' => now()->addDay(),
+            'ends_at' => now()->addDay()->addMinutes(30),
+            'guest_name' => 'Jane Doe',
+            'guest_email' => 'jane@example.com',
+            'guest_timezone' => 'Europe/Amsterdam',
+            'locale' => 'en',
+            'booked_at' => now(),
+        ];
     }
 
     public function test_a_signed_json_body_is_read_without_a_content_type_header(): void
