@@ -8,9 +8,11 @@ use App\Models\ContactSubmission;
 use App\Models\PageView;
 use App\Models\PageViewTotal;
 use App\Models\Project;
+use App\Models\Setting;
 use App\Models\Skill;
 use App\Models\Testimonial;
 use App\Services\ContentCompleteness;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -36,6 +38,15 @@ class DashboardController extends Controller
             return is_numeric($views) ? (int) $views : 0;
         })->values();
 
+        // The two rankings cover the last 30 days, but never reach back past
+        // the day counting moved to the visitor's browser (CMS-175): before
+        // it, most rows are programs fetching pages, and they would outrank
+        // every real page for a month.
+        $window = now()->subDays(29);
+        $peopleOnlySince = Setting::moment(Setting::PAGE_VIEWS_PEOPLE_ONLY_SINCE);
+        $rankedFromStart = $peopleOnlySince !== null && $peopleOnlySince->greaterThan($window);
+        $rankedFrom = $rankedFromStart ? $peopleOnlySince : $window;
+
         return Inertia::render('Dashboard', [
             'projectCount' => Project::count(),
             'skillCount' => Skill::count(),
@@ -44,8 +55,10 @@ class DashboardController extends Controller
             'contactCount' => ContactSubmission::count(),
             'unreadCount' => ContactSubmission::whereNull('read_at')->count(),
             'sparkline' => $sparkline,
-            'topPaths' => $this->topPaths(),
-            'topReferrers' => $this->topReferrers(),
+            'topPaths' => $this->topPaths($rankedFrom),
+            'topReferrers' => $this->topReferrers($rankedFrom),
+            'peopleOnlySince' => $peopleOnlySince?->toDateString(),
+            'rankedFromStart' => $rankedFromStart,
             'contentGapCount' => app(ContentCompleteness::class)->count(),
             'activity' => ActivityLog::with('user')->latest()->take(8)->get()->map(function (ActivityLog $log) {
                 $subject = class_basename($log->subject_type);
@@ -64,28 +77,35 @@ class DashboardController extends Controller
     }
 
     /**
-     * All-time top paths, combining live page_view rows with the per-path
-     * totals rolled up from pruned history.
+     * Top paths in the window.
+     *
+     * A rolling window, like the referrers: an all-time ranking would be led
+     * for years by the automated traffic counted before CMS-175. The window
+     * never reaches past 30 days, and page-views:prune keeps at least that
+     * much, so the live rows are enough and page_view_totals is not needed.
      *
      * @return Collection<int, array{path: string, views: int}>
      */
-    private function topPaths(): Collection
+    private function topPaths(CarbonInterface $from): Collection
     {
-        $live = PageView::selectRaw('path, count(*) as views')->groupBy('path')->pluck('views', 'path');
-        $rolled = PageViewTotal::pluck('views', 'path');
+        $counts = PageView::selectRaw('path, count(*) as views')
+            ->where('created_at', '>=', $from)
+            ->groupBy('path')
+            ->orderByDesc('views')
+            ->orderBy('path')
+            ->limit(5)
+            ->pluck('views', 'path');
 
-        return collect($live)->keys()->merge($rolled->keys())->unique()
-            ->mapWithKeys(fn (string $path): array => [
-                $path => $this->toInt($live->get($path, 0)) + $this->toInt($rolled->get($path, 0)),
+        return collect($counts)
+            ->map(fn (mixed $views, mixed $path): array => [
+                'path' => (string) $path,
+                'views' => $this->toInt($views),
             ])
-            ->sortDesc()
-            ->take(5)
-            ->map(fn (int $views, string $path): array => ['path' => $path, 'views' => $views])
             ->values();
     }
 
     /**
-     * Top referrer hosts over the last 30 days.
+     * Top referrer hosts in the window.
      *
      * Deliberately a rolling window rather than all-time: page-views:prune
      * rolls rows older than 90 days into page_view_totals, which is keyed by
@@ -94,11 +114,11 @@ class DashboardController extends Controller
      *
      * @return Collection<int, array{host: string, views: int}>
      */
-    private function topReferrers(): Collection
+    private function topReferrers(CarbonInterface $from): Collection
     {
         $counts = PageView::selectRaw('referrer_host, count(*) as views')
             ->whereNotNull('referrer_host')
-            ->where('created_at', '>=', now()->subDays(29))
+            ->where('created_at', '>=', $from)
             ->groupBy('referrer_host')
             ->orderByDesc('views')
             ->limit(5)

@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Concerns\RecordsPageViews;
 use App\Models\Profile;
 use App\Models\Project;
 use App\Models\Skill;
 use App\Models\Testimonial;
+use App\Support\PageViewToken;
 use App\Support\TagSlugs;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
@@ -18,14 +18,10 @@ use Symfony\Component\HttpFoundation\HeaderUtils;
 
 class HomeController extends Controller
 {
-    use RecordsPageViews;
-
     public const PROFILE_PHOTO = 'images/profile.jpg';
 
     public function index(): View
     {
-        $this->recordPageView();
-
         // Cached as plain arrays rather than raw Eloquent instances: caching
         // model objects directly proved unreliable to unserialize reliably
         // across requests in this environment (__PHP_Incomplete_Class),
@@ -46,6 +42,7 @@ class HomeController extends Controller
             'projects' => collect($data['projects'])->map(fn ($p) => (object) $p),
             'testimonials' => collect($data['testimonials'])->map(fn ($t) => (object) $t),
             'photo' => $this->profilePhoto(),
+            'pageViewToken' => PageViewToken::forRequest(request()),
         ]);
     }
 
@@ -141,23 +138,21 @@ class HomeController extends Controller
 
     public function docs(): View
     {
-        $this->recordPageView();
-
         return view('docs', [
             'profile' => Profile::current(),
             'skills' => Skill::ordered()->get()->groupBy('category'),
             'projects' => Project::published()->ordered()->get(),
+            'pageViewToken' => PageViewToken::forRequest(request()),
         ]);
     }
 
     public function work(): View
     {
-        $this->recordPageView();
-
         return view('work', [
             'profile' => Profile::current(),
             'projects' => $this->publishedProjects(),
             'activeTag' => null,
+            'pageViewToken' => PageViewToken::forRequest(request()),
         ]);
     }
 
@@ -173,8 +168,6 @@ class HomeController extends Controller
             return redirect(localized_route('work.tag', $tagSlugs->slug($tag)), 301);
         }
 
-        $this->recordPageView();
-
         $projects = $allProjects->filter(
             fn (\stdClass $p): bool => in_array($tag, is_array($p->tag_list) ? $p->tag_list : [], true)
         )->values();
@@ -185,6 +178,7 @@ class HomeController extends Controller
             'tagSlugs' => $tagSlugs,
             'activeTag' => $tag,
             'thinTag' => $projects->count() < Project::MIN_PROJECTS_FOR_INDEXED_TAG,
+            'pageViewToken' => PageViewToken::forRequest(request()),
         ]);
     }
 
@@ -299,17 +293,16 @@ class HomeController extends Controller
     {
         abort_unless($project->published, 404);
 
-        $this->recordPageView();
-
         return view('project', [
             'profile' => Profile::current(),
             'project' => $project,
+            'pageViewToken' => PageViewToken::forRequest(request()),
         ]);
     }
 
     /**
      * The same case-study page for an unpublished project, reachable only
-     * through a signed link from the admin. No page view is recorded: these
+     * through a signed link from the admin. No page view token is issued: these
      * hits are the author checking their own draft, not an audience.
      */
     public function projectPreview(Project $project): View

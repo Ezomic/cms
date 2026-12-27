@@ -46,9 +46,30 @@ Search visits move slowly: judge copy changes over 6 to 8 weeks, and use Search 
 </x-mail::table>
 @endif
 
+@if ($peopleOnly)
+## Page views by people
+
+**{{ number_format($views) }} page {{ Str::plural('view', $views) }}**, against {{ number_format($previousViews) }} the week before.@if (! $previousPeopleOnly) The week before still included automated traffic, so the two cannot be compared yet.@endif
+
+@if ($pages !== [])
+<x-mail::table>
+| Page | Views |
+| :--- | ----: |
+@foreach ($pages as $row)
+| {{ $row['path'] }} | {{ number_format($row['views']) }} |
+@endforeach
+</x-mail::table>
+@endif
+
 <x-mail::subcopy>
-All page views: {{ number_format($views) }} ({{ number_format($previousViews) }} the week before). Mostly direct visits, including automated traffic that poses as a browser, so this swings for reasons content does not cause. A sudden jump here usually means a bot.
+Since {{ $peopleOnlySince }} a page view is reported by the visitor's browser, so programs that only fetch a page are not counted. One person opening three pages counts as three views.
 </x-mail::subcopy>
+@else
+<x-mail::subcopy>
+All page views: {{ number_format($views) }} ({{ number_format($previousViews) }} the week before). Mostly direct visits, including automated traffic that poses as a browser, so this swings for reasons content does not cause. A sudden jump here usually means a bot.@if ($peopleOnlySince) From {{ $peopleOnlySince }} a page view is reported by the visitor's browser, and programs that only fetch a page are no longer counted.@endif
+
+</x-mail::subcopy>
+@endif
 
 {{ config('app.name') }}
 </x-mail::message>

@@ -3,21 +3,41 @@
 namespace Tests\Feature;
 
 use App\Models\PageView;
+use App\Models\Setting;
 use App\Models\User;
+use App\Support\PageViewToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Concerns\ReportsPageViews;
 use Tests\TestCase;
 
 class ReferrerCaptureTest extends TestCase
 {
     use RefreshDatabase;
+    use ReportsPageViews;
 
-    private const BROWSER = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
-
+    /**
+     * The script sends document.referrer along with its report (CMS-175): the
+     * report's own Referer header would be the page itself.
+     *
+     * @param  array{referer?: string}  $headers
+     */
     private function visit(string $path = '/', array $headers = []): void
     {
-        $this->withHeaders(['User-Agent' => self::BROWSER] + $headers)->get($path)->assertOk();
+        $this->visitAsPerson($path, $headers['referer'] ?? '');
+    }
+
+    public function test_the_referer_header_of_the_page_request_is_not_what_gets_stored(): void
+    {
+        $this->withHeaders(['User-Agent' => self::BROWSER, 'referer' => 'https://header.example/'])
+            ->get('/')->assertOk();
+        $this->assertSame(0, PageView::count());
+
+        $this->withHeaders(['referer' => 'https://header.example/']);
+        $this->visitAsPerson('/', 'https://script.example/page');
+
+        $this->assertSame('script.example', PageView::sole()->referrer_host);
     }
 
     public function test_it_records_the_referrer_host(): void
@@ -136,16 +156,18 @@ class ReferrerCaptureTest extends TestCase
 
     public function test_crawler_traffic_records_no_referrer_row_at_all(): void
     {
-        $this->withHeaders([
-            'User-Agent' => 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
-            'referer' => 'https://news.ycombinator.com/',
-        ])->get('/')->assertOk();
+        $this->reportPageView(
+            PageViewToken::issue('/'),
+            'https://news.ycombinator.com/',
+            'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+        )->assertNoContent();
 
         $this->assertSame(0, PageView::count());
     }
 
     public function test_the_dashboard_lists_top_referrers(): void
     {
+        Setting::updateOrCreate(['name' => Setting::PAGE_VIEWS_PEOPLE_ONLY_SINCE], ['value' => now()->subYear()->toDateTimeString()]);
         PageView::create(['path' => '/', 'referrer_host' => 'linkedin.com']);
         PageView::create(['path' => '/', 'referrer_host' => 'linkedin.com']);
         PageView::create(['path' => '/work', 'referrer_host' => 'github.com']);
@@ -162,6 +184,7 @@ class ReferrerCaptureTest extends TestCase
 
     public function test_the_dashboard_referrer_panel_ignores_rows_outside_the_window(): void
     {
+        Setting::updateOrCreate(['name' => Setting::PAGE_VIEWS_PEOPLE_ONLY_SINCE], ['value' => now()->subYear()->toDateTimeString()]);
         PageView::create(['path' => '/', 'referrer_host' => 'fresh.example']);
         PageView::create(['path' => '/', 'referrer_host' => 'stale.example'])
             ->forceFill(['created_at' => now()->subDays(45)])->save();

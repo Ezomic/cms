@@ -24,6 +24,8 @@ const props = defineProps<{
     sparkline: number[];
     topPaths: { path: string; views: number }[];
     topReferrers: { host: string; views: number }[];
+    peopleOnlySince: string | null;
+    rankedFromStart: boolean;
     contentGapCount: number;
     activity: ActivityItem[];
 }>();
@@ -57,6 +59,15 @@ const chart = computed(() => {
 
 const total30 = computed(() => props.sparkline.reduce((a, b) => a + b, 0));
 const fmt = (n: number) => n.toLocaleString('en-US');
+
+// Counting moved to the visitor's browser on this date (CMS-175). Until 30
+// days have passed, the two rankings start there instead of 30 days back.
+const sinceLabel = computed(() =>
+    props.peopleOnlySince
+        ? new Date(`${props.peopleOnlySince}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+        : null,
+);
+const rankWindow = computed(() => (props.rankedFromStart && sinceLabel.value ? `since ${sinceLabel.value}` : 'last 30 days'));
 
 const pill = (action: string) => {
     if (action === 'created') return 'bg-accent text-accent-foreground';
@@ -109,13 +120,17 @@ const pill = (action: string) => {
                         <path :d="chart.line" fill="none" stroke="var(--primary)" stroke-width="2.5" />
                         <circle :cx="chart.last[0]" :cy="chart.last[1]" r="4" fill="var(--primary)" />
                     </svg>
+                    <p v-if="sinceLabel" class="text-muted-foreground mt-3 text-xs">
+                        Since {{ sinceLabel }} these figures count people only: a view is reported by the visitor's browser. Earlier figures
+                        include automated traffic.
+                    </p>
                 </CardContent>
             </Card>
 
             <Card>
                 <CardHeader>
                     <CardTitle>Top pages</CardTitle>
-                    <span class="text-muted-foreground font-mono text-[11px]">all-time</span>
+                    <span class="text-muted-foreground font-mono text-[11px]">{{ rankWindow }}</span>
                 </CardHeader>
                 <CardContent class="p-0">
                     <div v-if="topPaths.length" class="flex flex-col">
@@ -136,7 +151,7 @@ const pill = (action: string) => {
             <Card>
                 <CardHeader>
                     <CardTitle>Top referrers</CardTitle>
-                    <span class="text-muted-foreground font-mono text-[11px]">last 30 days</span>
+                    <span class="text-muted-foreground font-mono text-[11px]">{{ rankWindow }}</span>
                 </CardHeader>
                 <CardContent class="p-0">
                     <div v-if="topReferrers.length" class="flex flex-col">

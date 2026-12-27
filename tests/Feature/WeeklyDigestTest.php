@@ -9,6 +9,7 @@ use App\Models\Booking;
 use App\Models\ContactSubmission;
 use App\Models\PageView;
 use App\Models\Profile;
+use App\Models\Setting;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -156,6 +157,76 @@ class WeeklyDigestTest extends TestCase
             $mail->assertSeeInOrderInHtml(['From search engines', 'All page views: 14', '4 the week before']);
             $mail->assertSeeInHtml('2 unread enquiries');
             $mail->assertSeeInHtml(route('admin.contact-submissions.index', ['state' => 'unread']), false);
+
+            return true;
+        });
+    }
+
+    private function countingPeopleSince(string $moment): void
+    {
+        Setting::updateOrCreate(['name' => Setting::PAGE_VIEWS_PEOPLE_ONLY_SINCE], ['value' => $moment]);
+    }
+
+    /**
+     * The week of 21 to 27 September lies wholly after the day counting moved
+     * to the visitor's browser (CMS-175), the week before it does not.
+     */
+    public function test_a_week_counted_from_browsers_gets_its_own_section_with_the_top_pages(): void
+    {
+        $this->countingPeopleSince('2026-09-18 14:00:00');
+        $this->seedBusyWeek();
+
+        $this->artisan('digest:weekly')->assertExitCode(0);
+
+        Mail::assertQueued(WeeklyDigest::class, function (WeeklyDigest $mail): bool {
+            $this->assertTrue($mail->peopleOnly);
+            $this->assertFalse($mail->previousPeopleOnly);
+            $this->assertSame('18 September 2026', $mail->peopleOnlySince);
+            $views = array_column($mail->pages, 'views');
+            $sorted = $views;
+            rsort($sorted);
+            $this->assertCount(5, $mail->pages);
+            $this->assertSame($sorted, $views);
+            $this->assertSame(14, $mail->views);
+
+            $mail->assertSeeInOrderInHtml(['Page views by people', '14 page views', 'against 4 the week before', 'cannot be compared yet']);
+            $mail->assertSeeInHtml('Since 18 September 2026 a page view is reported by the visitor');
+            $mail->assertDontSeeInHtml('All page views:');
+            $mail->assertDontSeeInHtml('usually means a bot');
+
+            return true;
+        });
+    }
+
+    public function test_once_both_weeks_are_counted_from_browsers_they_are_compared_without_a_caveat(): void
+    {
+        $this->countingPeopleSince('2026-09-01 09:00:00');
+        $this->seedBusyWeek();
+
+        $this->artisan('digest:weekly')->assertExitCode(0);
+
+        Mail::assertQueued(WeeklyDigest::class, function (WeeklyDigest $mail): bool {
+            $this->assertTrue($mail->peopleOnly);
+            $this->assertTrue($mail->previousPeopleOnly);
+            $mail->assertSeeInHtml('Page views by people');
+            $mail->assertDontSeeInHtml('cannot be compared yet');
+
+            return true;
+        });
+    }
+
+    public function test_a_week_that_started_before_the_change_keeps_the_footnote_and_names_the_date(): void
+    {
+        $this->countingPeopleSince('2026-09-23 12:00:00');
+        $this->seedBusyWeek();
+
+        $this->artisan('digest:weekly')->assertExitCode(0);
+
+        Mail::assertQueued(WeeklyDigest::class, function (WeeklyDigest $mail): bool {
+            $this->assertFalse($mail->peopleOnly);
+            $mail->assertSeeInHtml('All page views: 14');
+            $mail->assertSeeInHtml('From 23 September 2026 a page view is reported by the visitor');
+            $mail->assertDontSeeInHtml('Page views by people');
 
             return true;
         });

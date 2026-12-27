@@ -1,28 +1,45 @@
 <?php
 
-namespace App\Http\Controllers\Concerns;
+namespace App\Http\Controllers;
 
 use App\Models\PageView;
+use App\Support\PageViewToken;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 
-trait RecordsPageViews
+/**
+ * Takes the report the script in the public layout sends once a page is on
+ * a visitor's screen (CMS-175). robots.txt and the sitemap actively invite
+ * crawlers, and many pose as a normal browser, so counting page requests
+ * measured programs far more than people.
+ */
+class PageViewController extends Controller
 {
-    /**
-     * robots.txt and the sitemap actively invite crawlers, so a large share of
-     * public traffic is automated. Counting it makes the dashboard totals, the
-     * top paths and the page_view_totals rollup measure bots as much as people,
-     * and the rollup makes that permanent.
-     */
-    protected function recordPageView(): void
+    public function __invoke(Request $request): Response
     {
-        if ($this->isAutomatedTraffic(request()->userAgent())) {
-            return;
+        $token = $request->input('token');
+        $path = PageViewToken::path(is_string($token) ? $token : null);
+
+        if ($path === null) {
+            return response()->noContent(422);
         }
 
-        PageView::create([
-            'path' => '/'.ltrim(request()->path(), '/'),
-            'referrer_host' => $this->referrerHost(request()->headers->get('referer')),
-        ]);
+        // Crawlers that do run scripts (search engines render pages) still say
+        // who they are. They get the same answer as a visitor, and no row.
+        if ($this->isAutomatedTraffic($request->userAgent())) {
+            return response()->noContent();
+        }
+
+        $referrer = $request->input('referrer');
+
+        // Counting is never worth an error in the visitor's browser.
+        rescue(fn () => PageView::create([
+            'path' => Str::limit($path, 255, ''),
+            'referrer_host' => $this->referrerHost(is_string($referrer) ? $referrer : null),
+        ]));
+
+        return response()->noContent();
     }
 
     /**

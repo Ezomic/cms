@@ -18,6 +18,10 @@ class WeeklyDigest extends Mailable implements ShouldQueue
     /**
      * @param  list<array{path: string, views: int}>  $searchPages
      * @param  list<array{host: string, views: int}>  $referrals
+     * @param  list<array{path: string, views: int}>  $pages
+     * @param  ?string  $peopleOnlySince  the date, written out, from which views are reported by the visitor's browser
+     * @param  bool  $peopleOnly  the whole week lies after that date
+     * @param  bool  $previousPeopleOnly  so does the week before
      */
     public function __construct(
         public string $period,
@@ -32,6 +36,10 @@ class WeeklyDigest extends Mailable implements ShouldQueue
         public array $referrals,
         public int $views,
         public int $previousViews,
+        public array $pages = [],
+        public ?string $peopleOnlySince = null,
+        public bool $peopleOnly = false,
+        public bool $previousPeopleOnly = false,
     ) {}
 
     public function isQuiet(): bool

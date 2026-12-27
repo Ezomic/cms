@@ -90,6 +90,7 @@ never fires on merge to `main`.
 | `GET /sitemap.xml` | `sitemap` | `SitemapController` | Projects and tags, both locales, with hreflang alternates |
 | `GET /robots.txt` | `robots` | closure | Disallows `/admin` |
 | `POST /contact` | `contact.store` | `ContactController@store` | Throttled via `throttle:contact`; **inside** the locale group, so `/nl/contact` exists too (CMS-116) |
+| `POST /seen` | `page-views.store` | `PageViewController` | The script in the public layout reports a page view here (CMS-175). Registered once, without session, cookies or CSRF; `throttle:page-views` (30/min per IP). The counted path comes from the signed token the page was served with, never from the request |
 | `POST /webhooks/chronos/bookings` | `webhooks.chronos.bookings` | `ChronosBookingWebhookController` | Chronos pushes bookings and cancellations here (CMS-153). Registered once, with the `web` group removed (no session, cookies or CSRF), behind `VerifyChronosSignature` and then `throttle:chronos-webhook`, in that order: only signed requests count against the limit |
 
 Every route in the `$publicRoutes` closure is registered **twice**: unprefixed (English default) and
@@ -142,8 +143,9 @@ The admin group also carries `HandleInertiaRequests`; it is **not** in the globa
 | `Post` | `BustsHomeCache`, `HasLocalizedContent`, `LogsActivity`, `SoftDeletes` | **Orphaned.** Kept for a possible blog return; no controller, route or view uses it |
 | `User` | (none) | Passkey login + emailed login code (`login_code_hash`, `login_code_expires_at`); uses `#[Fillable]`/`#[Hidden]` attributes, no password |
 | `ActivityLog` | (none) | Append-only; written by `LogsActivity` |
-| `PageView` | (none) | Append-only path + timestamp + `referrer_host`; written via the `RecordsPageViews` concern. Referrer is the **host only**, never a full URL, and own-domain referrals are stored as `direct` (CMS-115) |
+| `PageView` | (none) | Append-only path + timestamp + `referrer_host`; written by `PageViewController` when a visitor's browser reports the view (CMS-175). Referrer is the **host only**, never a full URL, and own-domain referrals are stored as `direct` (CMS-115) |
 | `PageViewTotal` | (none) | Per-path lifetime totals rolled up from pruned `page_views` |
+| `Setting` | (none) | One row per name for facts about the site's own data; not editable in the admin. Holds `page_views.people_only_since`, written by its migration (CMS-175); read with `Setting::moment()` |
 | `ContactSubmission` | (none) | Saved on every valid contact form submit; `read_at`, `replied_at` and an admin-only `note` (CMS-123) |
 | `Booking` | (none) | A copy of a Chronos booking, upserted by `uuid` from the webhook. `booked_at` is Chronos's `created_at`; `created_at` is when the CMS received it. `read_at` is the only CMS-owned column (CMS-153) |
 
@@ -157,7 +159,6 @@ The admin group also carries `HandleInertiaRequests`; it is **not** in the globa
 
 **Controller concerns** (`app/Http/Controllers/Concerns/`)
 
-- **`RecordsPageViews`**: `recordPageView()`; skips crawler and script traffic by user agent (CMS-107)
 - **`HandlesSoftDeleteActions`**: shared `restore`/`forceDelete`, with a `beforeForceDelete()` hook for file cleanup
 - **`HandlesReordering`**: shared `reorder` endpoint for `sort_order` columns
 
@@ -171,6 +172,7 @@ The admin group also carries `HandleInertiaRequests`; it is **not** in the globa
 | `OgImageController` | `home`, `project` (plus private `generate()`, `wrapText()`, `textWidth()` helpers) |
 | `LandingController` | `enschede`, `remote`, and `page` (every page registered in `LandingPages`, view `landing/page.blade.php`, copy in `lang/{en,nl}/pages/{key}.php`) |
 | `SitemapController` | `__invoke` (XML sitemap) |
+| `PageViewController` | `__invoke`: checks the page's token, drops reports from declared crawlers, stores path and referrer host, returns 204 (422 for a token that is not ours) |
 | `ContactController` | `store`: validates, runs the bot checks, saves `ContactSubmission`, sends `ContactFormSubmitted` synchronously and queues `ContactAcknowledgement` to the sender |
 | `ChronosBookingWebhookController` | `__invoke`: validates with `StoreChronosBookingRequest` (422 as JSON, never a redirect), hands off to the `Bookings\RecordChronosBooking` action, returns 204 |
 
@@ -196,6 +198,7 @@ The admin group also carries `HandleInertiaRequests`; it is **not** in the globa
 - **`helpers.php`**: `localized_route()` and `alternate_locale_url()`.
 - **`ServiceArea`**: the places (Enschede, Hengelo, Almelo, Twente, Netherlands) used as
   schema.org `areaServed` on the home Person offers and the landing page's ProfessionalService.
+- **`PageViewToken`**: signs a page's own path and the time into the token its report script posts back. Valid for a day; the endpoint counts the path in the token, so only pages this site served can be counted (CMS-175).
 - **`ContactFormToken`**: signs a timestamp into the contact form and validates it on submit. The
   token must be at least a few seconds old and at most two hours old, so a script that fetches the
   page and posts straight back is rejected (CMS-125). **Any test that posts the contact form has to
@@ -326,8 +329,9 @@ email to the profile address for the Monday-to-Sunday week that just ended. It l
 enquiries received and calls booked (not cancelled) against the week before, plus unread
 enquiries. Then visits from search engines against the week before (`App\Support\SearchEngines`
 classifies the stored referrer host), the top 5 pages they landed on, and the top 5 other referring
-sites. The raw page view total is only a footnote: it is mostly direct visits, a share of them bots
-posing as browsers, so it swings for reasons content does not cause. A week with no views, no
+sites. A week that lies wholly after `page_views.people_only_since` gets a "Page views by people"
+section with the total and the top 5 pages; a week that started before it keeps the raw total as a
+footnote, because that total is mostly bots posing as browsers (CMS-175). A week with no views, no
 enquiries, no bookings and no unread enquiries sends nothing. A failure to queue is reported and the
 command still exits 0.
 
@@ -359,16 +363,22 @@ failure on a server you cannot SSH into is diagnosable with curl.
 ### Dashboard analytics
 
 `DashboardController::index()` provides content counts, a 30-day `PageView` sparkline (zero-filled),
-and all-time totals plus top-5 paths combining live `page_views` rows with the `page_view_totals`
-rollup.
+the all-time total (live `page_views` rows plus the `page_view_totals` rollup), and top-5 paths and
+referrers over the last 30 days. Those two rankings never reach back past
+`page_views.people_only_since`, and the dashboard names that date (CMS-175).
 
 **Retention**: `page-views:prune` (scheduled daily) rolls `page_view` rows older than `--days`
 (default 90, floored at 30 to protect the sparkline) into per-path `page_view_totals`, then deletes
 them, inside a transaction. Indexed on `created_at` and `path`.
 
-**Crawler filtering** (CMS-107): `RecordsPageViews` drops hits from known crawlers, HTTP clients,
-headless browsers and link-preview bots, and from requests with no user agent at all. Only what gets
-written from now on is affected; historical rows were left alone.
+**Counting people, not requests** (CMS-175): a page request records nothing. Each counted page is
+rendered with `'pageViewToken' => PageViewToken::forRequest(request())`, and the script in
+`layouts/public.blade.php` posts that token and `document.referrer` to `POST /seen` once the page is
+visible (never under `navigator.webdriver`). Programs that only fetch HTML therefore drop out,
+whatever user agent they send. Crawlers that run scripts still declare themselves, so
+`PageViewController` keeps the user agent list from CMS-107 (known crawlers, HTTP clients, headless
+browsers, link-preview bots, no agent at all). Rows from before the change were left alone, and they
+are mostly automated traffic.
 
 ### Database backups
 
@@ -417,8 +427,9 @@ php artisan test --filter ProjectTest
 - No database mocking, use factories or direct model creation
 - Admin screens: `Admin/ScreensRenderTest` asserts every route renders its expected Inertia page
   component. Add new screens there.
-- The test HTTP client sends a default `User-Agent`, but it is not a browser agent. Tests that
-  expect a page view to be recorded must send a real browser agent (see `PageViewRecordingTest`).
+- The test client does not run the page's script, so a GET never records a page view. Tests that
+  need one use `Tests\Concerns\ReportsPageViews` (`visitAsPerson()` loads the page and posts its
+  token with a browser user agent; see `PageViewRecordingTest`).
 
 ## Key gotchas
 
@@ -490,6 +501,11 @@ php artisan test --filter ProjectTest
     un-cancels it. A cancellation clears `read_at` so the owner notices. A page prop named `counts`
     replaces the shared sidebar counts (Inertia does not deep-merge), which is why the Bookings
     screen calls its filter counts `totals`.
+
+17. **A new public page is only counted if it passes a token to its view**: add
+    `'pageViewToken' => PageViewToken::forRequest(request())` to the view data and the path to
+    `PageViewRecordingTest::publicPaths()`. Pages that should not be counted (draft previews, error
+    pages) simply leave it out, and the layout then renders no report script (CMS-175).
 
 ## Tracker
 
