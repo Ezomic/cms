@@ -88,4 +88,21 @@ return [
     'cta_lead' => 'Tell me what you are building and what is not working yet. I usually reply within one business day.',
     'cta_primary' => 'Send a message →',
     'cta_secondary' => 'Download CV ↓',
+
+    // Copy for the case cards on the Enschede and remote pages, written for
+    // buyers rather than taken from the case study's outcome.
+    'case_cards' => [
+        'bluevi' => [
+            'title' => 'BlueVi',
+            'body' => 'Long-running work on Dutch absence-management software used by employers and occupational health services.',
+        ],
+        'portal' => [
+            'title' => 'Data-Exchange Portal',
+            'body' => 'A portal that links an absence-management platform to the HR and payroll systems of its partners, live within a week.',
+        ],
+        'bioscape' => [
+            'title' => 'Bioscape',
+            'body' => 'Work on a web app where clients of a sustainability organisation draw locations on a map.',
+        ],
+    ],
 ];

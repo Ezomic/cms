@@ -17,7 +17,7 @@ final class LandingPages
      * The landing copy lives in lang files, so no updated_at tracks it.
      * Bump this date whenever a page's copy changes (sitemap lastmod).
      */
-    public const COPY_UPDATED_AT = '2026-12-08';
+    public const COPY_UPDATED_AT = '2026-12-27';
 
     /**
      * Proof entries are keyed into `proof_items` of the page's lang file. A
@@ -25,48 +25,20 @@ final class LandingPages
      * study, and an entry with neither is private work described generically.
      *
      * `ai_note` defaults to true; set it to false where the "AI as a working
-     * method" note does not fit the page.
+     * method" note does not fit the page (no page does at the moment).
      *
      * @return array<string, array{slug: array{en: string, nl: string}, ai_note?: bool, proof: list<array{key: string, url?: string, project?: string}>}>
      */
     public static function all(): array
     {
         return [
-            'go' => [
-                'slug' => ['en' => 'freelance-golang-developer', 'nl' => 'freelance-go-ontwikkelaar'],
+            'languages' => [
+                'slug' => ['en' => 'freelance-go-python-csharp-developer', 'nl' => 'freelance-go-python-csharp-ontwikkelaar'],
+                // One example per language. The Python one is private work.
                 'proof' => [
                     ['key' => 'filebox', 'url' => 'https://github.com/Ezomic/filebox'],
-                    ['key' => 'streambox', 'url' => 'https://github.com/Ezomic/streambox'],
-                ],
-            ],
-            'python' => [
-                'slug' => ['en' => 'freelance-python-developer', 'nl' => 'freelance-python-ontwikkelaar'],
-                'proof' => [
                     ['key' => 'sync'],
-                    ['key' => 'transcripts'],
-                    ['key' => 'tooling'],
-                ],
-            ],
-            'dotnet' => [
-                'slug' => ['en' => 'freelance-csharp-dotnet-developer', 'nl' => 'freelance-csharp-dotnet-ontwikkelaar'],
-                'proof' => [
                     ['key' => 'overdub', 'url' => 'https://github.com/Ezomic/overdub'],
-                    ['key' => 'core', 'url' => 'https://github.com/Ezomic/valheim-core'],
-                ],
-            ],
-            'agencies' => [
-                'slug' => ['en' => 'software-developer-for-agencies', 'nl' => 'software-ontwikkelaar-voor-bureaus'],
-                'proof' => [
-                    ['key' => 'bluevi', 'project' => 'bluevi'],
-                    ['key' => 'portal', 'project' => 'data-exchange-portal'],
-                    ['key' => 'bioscape', 'project' => 'bioscape'],
-                ],
-            ],
-            'founders' => [
-                'slug' => ['en' => 'mvp-developer-for-startups', 'nl' => 'mvp-ontwikkelaar-voor-startups'],
-                'proof' => [
-                    ['key' => 'tracker', 'url' => 'https://github.com/Ezomic/tracker', 'project' => 'tracker'],
-                    ['key' => 'school'],
                 ],
             ],
             'smallbusiness' => [
@@ -76,16 +48,39 @@ final class LandingPages
                     ['key' => 'tracker', 'url' => 'https://github.com/Ezomic/tracker', 'project' => 'tracker'],
                 ],
             ],
-            'linux' => [
-                'slug' => ['en' => 'linux-server-setup-and-self-hosting', 'nl' => 'linux-servers-en-self-hosting'],
-                // Server work has no prototype to build, so the note would not fit.
-                'ai_note' => false,
-                'proof' => [
-                    ['key' => 'filebox', 'url' => 'https://github.com/Ezomic/filebox'],
-                    ['key' => 'streambox', 'url' => 'https://github.com/Ezomic/streambox'],
-                    ['key' => 'ownserver'],
-                ],
-            ],
+        ];
+    }
+
+    /**
+     * Addresses of the landing pages that were removed (CMS-171), each with
+     * the page that replaces it. They answer with a permanent redirect, so a
+     * visitor or search engine that still has the old address ends up on the
+     * closest page that stayed; the home page where none fits.
+     *
+     * @return array<string, string> old path => new path
+     */
+    public static function retired(): array
+    {
+        $languages = self::all()['languages']['slug'];
+        $smallBusiness = self::all()['smallbusiness']['slug'];
+
+        return [
+            // Go, Python and C# / .NET were merged into one page.
+            '/freelance-golang-developer' => '/'.$languages['en'],
+            '/nl/freelance-go-ontwikkelaar' => '/nl/'.$languages['nl'],
+            '/freelance-python-developer' => '/'.$languages['en'],
+            '/nl/freelance-python-ontwikkelaar' => '/nl/'.$languages['nl'],
+            '/freelance-csharp-dotnet-developer' => '/'.$languages['en'],
+            '/nl/freelance-csharp-dotnet-ontwikkelaar' => '/nl/'.$languages['nl'],
+            // For agencies: the remote page describes the same way of working.
+            '/software-developer-for-agencies' => '/laravel-developer-remote',
+            '/nl/software-ontwikkelaar-voor-bureaus' => '/nl/laravel-ontwikkelaar-remote',
+            // For startups: the small business page.
+            '/mvp-developer-for-startups' => '/'.$smallBusiness['en'],
+            '/nl/mvp-ontwikkelaar-voor-startups' => '/nl/'.$smallBusiness['nl'],
+            // Linux servers and self-hosting: no page that fits.
+            '/linux-server-setup-and-self-hosting' => '/',
+            '/nl/linux-servers-en-self-hosting' => '/nl',
         ];
     }
 

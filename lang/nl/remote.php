@@ -49,7 +49,7 @@ return [
     ],
 
     'build_label' => 'Wat ik bouw',
-    'build_headline' => 'Laravel-werk, van nieuwe producten tot oude codebases.',
+    'build_headline' => 'Laravel-werk op afstand, van een nieuw product tot een oude codebase.',
     'build_intro' => 'Meestal kom je met een van deze vijf opdrachten bij me terecht. Na een kort gesprek volgt een heldere offerte.',
     'build_items' => [
         [
@@ -75,8 +75,8 @@ return [
     ],
 
     'proof_label' => 'Bewijs',
-    'proof_headline' => 'Werk dat je kunt bekijken.',
-    'proof_intro' => 'Drie case studies laten zien hoe dit in de praktijk werkt. Elke case beschrijft het probleem, wat ik bouwde en wat het opleverde.',
+    'proof_headline' => 'Case studies die je kunt lezen.',
+    'proof_intro' => 'Drie case studies, elk met het probleem, wat ik bouwde en wat het opleverde. Lees ze voor we elkaar spreken, dan weet je wat je kunt verwachten.',
     'proof_all' => 'Alle case studies →',
 
     'where_label' => 'Waar ik werk',
@@ -90,7 +90,7 @@ return [
 
     'cta_label' => 'Neem contact op',
     'cta_headline' => 'Een Laravel-project en geen ontwikkelaar?',
-    'cta_lead' => 'Vertel me wat je bouwt en wat er nog niet werkt. Ik reageer doorgaans binnen één werkdag.',
+    'cta_lead' => 'Beschrijf het project en waar het vastloopt. Ik reageer doorgaans binnen één werkdag.',
     'cta_primary' => 'Stuur een bericht →',
     'cta_secondary' => 'Download cv ↓',
 ];

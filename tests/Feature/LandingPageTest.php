@@ -138,7 +138,7 @@ class LandingPageTest extends TestCase
         $this->get('/nl/laravel-ontwikkelaar-enschede')->assertSee('href="'.route('landing.enschede').'"', false);
     }
 
-    public function test_proof_cards_link_to_the_case_studies_with_the_agencies_copy(): void
+    public function test_proof_cards_link_to_the_case_studies_with_copy_written_for_buyers(): void
     {
         $this->proofProjects();
 
