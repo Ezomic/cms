@@ -4,6 +4,7 @@ import { usePage } from '@inertiajs/vue3';
 import {
     LayoutDashboard,
     FolderKanban,
+    FileText,
     Quote,
     ListChecks,
     Inbox,
@@ -43,6 +44,7 @@ const initials = computed(() => {
 
 const content = [
     { label: 'Projects', href: '/admin/projects', match: '/admin/projects', icon: FolderKanban },
+    { label: 'Posts', href: '/admin/posts', match: '/admin/posts', icon: FileText },
     { label: 'Testimonials', href: '/admin/testimonials', match: '/admin/testimonials', icon: Quote },
     { label: 'Skills', href: '/admin/skills', match: '/admin/skills', icon: ListChecks },
 ];

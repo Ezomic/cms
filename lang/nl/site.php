@@ -164,4 +164,16 @@ return [
     'landing_all_cases' => 'Alle case studies →',
     'landing_cv' => 'Download cv ↓',
 
+    // Blog (CMS-169)
+    'nav_blog' => 'Blog',
+    'breadcrumb_blog' => 'Blog',
+    'blog_meta_title' => 'Blog',
+    'blog_meta_description' => 'Notities over software bouwen en draaiend houden door :name: prototypes, overdrachten en self-hosting.',
+    'blog_page_label' => 'Blog',
+    'blog_page_headline' => 'Uit het blog.',
+    'blog_page_intro' => 'Notities over software bouwen en draaiend houden: prototypes, overdrachten en self-hosting.',
+    'blog_no_posts' => 'Nog geen artikelen.',
+    'blog_eyebrow' => 'Blog',
+    'blog_published_label' => 'Gepubliceerd op',
+    'blog_back_link' => '← Terug naar het blog',
 ];
