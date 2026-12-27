@@ -52,6 +52,10 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(30)->by((string) $request->ip());
         });
 
+        RateLimiter::for('cta-clicks', function (Request $request) {
+            return Limit::perMinute(30)->by((string) $request->ip());
+        });
+
         RateLimiter::for('chronos-webhook', function (Request $request) {
             return Limit::perMinute(60)->by((string) $request->ip());
         });

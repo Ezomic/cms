@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\ContactSubmission;
+use App\Models\CtaClick;
 use App\Models\PageView;
 use App\Models\PageViewTotal;
 use App\Models\Project;
@@ -57,6 +58,7 @@ class DashboardController extends Controller
             'sparkline' => $sparkline,
             'topPaths' => $this->topPaths($rankedFrom),
             'topReferrers' => $this->topReferrers($rankedFrom),
+            'ctaClicks' => $this->ctaClicks($window),
             'peopleOnlySince' => $peopleOnlySince?->toDateString(),
             'rankedFromStart' => $rankedFromStart,
             'contentGapCount' => app(ContentCompleteness::class)->count(),
@@ -130,6 +132,45 @@ class DashboardController extends Controller
                 'views' => $this->toInt($views),
             ])
             ->values();
+    }
+
+    /**
+     * Clicks on the contact buttons in the window (CMS-176): every button,
+     * also the ones nobody clicked, each with the pages it was clicked on
+     * most.
+     *
+     * @return list<array{button: string, label: string, clicks: int, pages: list<array{path: string, clicks: int}>}>
+     */
+    private function ctaClicks(CarbonInterface $from): array
+    {
+        $rows = CtaClick::selectRaw('button, path, count(*) as clicks')
+            ->where('created_at', '>=', $from)
+            ->groupBy('button', 'path')
+            ->orderByDesc('clicks')
+            ->orderBy('path')
+            ->toBase()
+            ->get();
+
+        $buttons = [];
+
+        foreach (CtaClick::BUTTONS as $button => $label) {
+            $pages = [];
+
+            foreach ($rows as $row) {
+                if (($row->button ?? null) === $button && is_string($row->path ?? null)) {
+                    $pages[] = ['path' => $row->path, 'clicks' => $this->toInt($row->clicks ?? 0)];
+                }
+            }
+
+            $buttons[] = [
+                'button' => $button,
+                'label' => $label,
+                'clicks' => array_sum(array_column($pages, 'clicks')),
+                'pages' => array_slice($pages, 0, 3),
+            ];
+        }
+
+        return $buttons;
     }
 
     private function toInt(mixed $value): int

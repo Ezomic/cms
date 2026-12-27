@@ -5,11 +5,11 @@
 @endphp
 <div class="book-call-wrap">
   @if ($bookingUrl)
-    <a class="btn pri book-call" href="{{ $bookingUrl }}" target="_blank" rel="noopener noreferrer">
+    <a class="btn pri book-call" href="{{ $bookingUrl }}" target="_blank" rel="noopener noreferrer" data-cta="book_call">
       {{ __('site.book_call') }}
     </a>
   @else
-    <a class="btn pri book-call" href="{{ $contactHref }}">
+    <a class="btn pri book-call" href="{{ $contactHref }}" data-cta="book_call">
       {{ __('site.book_call') }}
     </a>
   @endif

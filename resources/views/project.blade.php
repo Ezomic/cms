@@ -149,9 +149,9 @@
       <h3>{{ __('site.project_cta_headline') }}</h3>
     </div>
     @if ($project->own_product)
-      <a class="btn pri" href="{{ localized_route('home') }}#contact">{{ __('site.project_cta_button_own') }}</a>
+      <a data-cta="get_in_touch" class="btn pri" href="{{ localized_route('home') }}#contact">{{ __('site.project_cta_button_own') }}</a>
     @else
-      <a class="btn pri" href="{{ localized_route('home') }}?ref={{ urlencode($project->slug) }}#contact">{{ __('site.project_cta_button') }}</a>
+      <a data-cta="start_project" class="btn pri" href="{{ localized_route('home') }}?ref={{ urlencode($project->slug) }}#contact">{{ __('site.project_cta_button') }}</a>
     @endif
   </div>
 </div>

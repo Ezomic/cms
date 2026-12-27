@@ -85,7 +85,7 @@
         <p class="sub">{{ __('remote.hero_lead') }}</p>
         <div class="hero-book">@include('partials.book-call', ['contactHref' => localized_route('home').'#contact'])</div>
         <div class="acts">
-          <a class="btn pri" href="{{ localized_route('home') }}#contact">{{ __('remote.hero_primary') }}</a>
+          <a data-cta="start_project" class="btn pri" href="{{ localized_route('home') }}#contact">{{ __('remote.hero_primary') }}</a>
           <a class="btn sec" href="{{ localized_route('work.index') }}">{{ __('remote.hero_secondary') }}</a>
         </div>
       </div>
@@ -173,8 +173,8 @@
       <p class="lead">{{ __('remote.cta_lead') }}</p>
     </div>
     <div class="acts">
-      <a class="btn pri" href="{{ localized_route('home') }}#contact">{{ __('remote.cta_primary') }}</a>
-      <a class="btn sec" href="{{ localized_route('cv') }}">{{ __('remote.cta_secondary') }}</a>
+      <a data-cta="get_in_touch" class="btn pri" href="{{ localized_route('home') }}#contact">{{ __('remote.cta_primary') }}</a>
+      <a data-cta="cv" class="btn sec" href="{{ localized_route('cv') }}">{{ __('remote.cta_secondary') }}</a>
     </div>
   </div>
 </section>

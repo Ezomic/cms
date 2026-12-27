@@ -10,7 +10,7 @@
       <a class="link" href="{{ $homeBase }}#services">{{ __('site.nav_services') }}</a>
       <a class="link {{ request()->routeIs('docs') || request()->routeIs('nl.docs') ? 'on' : '' }}" href="{{ localized_route('docs') }}">{{ __('site.nav_docs') }}</a>
       <a class="lang-toggle" href="{{ alternate_locale_url(app()->getLocale() === 'en' ? 'nl' : 'en') }}">{{ __('site.lang_toggle') }}</a>
-      <a class="btn pri sm" href="{{ $homeBase }}#contact">{{ __('site.nav_cta') }}</a>
+      <a data-cta="get_in_touch" class="btn pri sm" href="{{ $homeBase }}#contact">{{ __('site.nav_cta') }}</a>
     </div>
     <button class="nav-burger" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="{{ __('site.nav_menu_label') }}">
       <span></span><span></span><span></span>
@@ -21,7 +21,7 @@
       <a href="{{ localized_route('work.index') }}">{{ __('site.nav_work') }}</a>
       <a href="{{ $homeBase }}#services">{{ __('site.nav_services') }}</a>
       <a href="{{ localized_route('docs') }}">{{ __('site.nav_docs') }}</a>
-      <a href="{{ $homeBase }}#contact">{{ __('site.nav_contact') }}</a>
+      <a data-cta="get_in_touch" href="{{ $homeBase }}#contact">{{ __('site.nav_contact') }}</a>
       <a href="{{ alternate_locale_url(app()->getLocale() === 'en' ? 'nl' : 'en') }}">{{ __('site.lang_toggle_long') }}</a>
     </div>
   </div>

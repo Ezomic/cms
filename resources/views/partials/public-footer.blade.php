@@ -6,7 +6,7 @@
       <a href="{{ localized_route('landing.remote') }}">{{ __('remote.footer_link') }}</a> &middot;
       @if ($profile->github_url)<a href="{{ $profile->github_url }}" target="_blank" rel="noopener noreferrer">GitHub</a> &middot; @endif
       @if ($profile->linkedin_url)<a href="{{ $profile->linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a> &middot; @endif
-      <a href="{{ localized_route('cv') }}">CV</a>
+      <a data-cta="cv" href="{{ localized_route('cv') }}">CV</a>
       @if ($profile->kvk_number) &middot; KVK {{ $profile->kvk_number }}@endif
     </span>
     <span class="landing-links">

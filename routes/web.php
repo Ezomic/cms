@@ -14,6 +14,7 @@ use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Auth\LoginCodeController;
 use App\Http\Controllers\ChronosBookingWebhookController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\CtaClickController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\OgImageController;
@@ -96,6 +97,13 @@ Route::post('/seen', PageViewController::class)
     ->name('page-views.store')
     ->withoutMiddleware($withoutSession)
     ->middleware('throttle:page-views');
+
+// A click on one of the contact buttons, reported by the same script with the
+// same token (CMS-176).
+Route::post('/seen/click', CtaClickController::class)
+    ->name('cta-clicks.store')
+    ->withoutMiddleware($withoutSession)
+    ->middleware('throttle:cta-clicks');
 
 // Chronos pushes each booking and cancellation here (CMS-153). A server calls
 // it, not a browser, so the whole web group is dropped: no session, cookies or

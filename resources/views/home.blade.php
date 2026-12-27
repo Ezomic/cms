@@ -297,7 +297,7 @@
 
       <div class="contact-links">
         @if ($profile->email)
-        <a class="contact-row" href="mailto:{{ $profile->email }}"><span>{{ __('site.contact_email') }}</span> {{ $profile->email }}</a>
+        <a data-cta="email" class="contact-row" href="mailto:{{ $profile->email }}"><span>{{ __('site.contact_email') }}</span> {{ $profile->email }}</a>
         @endif
         @if ($profile->linkedin_url)
         <a class="contact-row" href="{{ $profile->linkedin_url }}" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span> {{ $profile->linkedin_url }}</a>

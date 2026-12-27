@@ -24,6 +24,7 @@ const props = defineProps<{
     sparkline: number[];
     topPaths: { path: string; views: number }[];
     topReferrers: { host: string; views: number }[];
+    ctaClicks: { button: string; label: string; clicks: number; pages: { path: string; clicks: number }[] }[];
     peopleOnlySince: string | null;
     rankedFromStart: boolean;
     contentGapCount: number;
@@ -169,6 +170,31 @@ const pill = (action: string) => {
                 </CardContent>
             </Card>
         </div>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>Contact button clicks</CardTitle>
+                <span class="text-muted-foreground font-mono text-[11px]">last 30 days</span>
+            </CardHeader>
+            <CardContent class="p-0">
+                <div class="flex flex-col">
+                    <div
+                        v-for="(c, i) in ctaClicks"
+                        :key="c.button"
+                        class="flex items-baseline justify-between gap-4 px-5 py-2.5 text-sm"
+                        :class="i % 2 ? 'bg-muted/40' : ''"
+                    >
+                        <span class="shrink-0 font-medium">{{ c.label }}</span>
+                        <span class="text-muted-foreground min-w-0 flex-1 truncate text-right font-mono text-xs">
+                            <template v-for="(p, j) in c.pages" :key="p.path"
+                                >{{ j ? ' · ' : '' }}{{ p.path }} {{ fmt(p.clicks) }}</template
+                            >
+                        </span>
+                        <span class="w-10 shrink-0 text-right font-mono font-semibold tabular-nums">{{ fmt(c.clicks) }}</span>
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
 
         <Card>
             <CardHeader>

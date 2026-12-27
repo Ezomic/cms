@@ -19,6 +19,8 @@ class WeeklyDigest extends Mailable implements ShouldQueue
      * @param  list<array{path: string, views: int}>  $searchPages
      * @param  list<array{host: string, views: int}>  $referrals
      * @param  list<array{path: string, views: int}>  $pages
+     * @param  list<array{label: string, clicks: int, previous: int}>  $clicks  per contact button; empty when there were none in either week
+     * @param  list<array{label: string, path: string, clicks: int}>  $clickPages
      * @param  ?string  $peopleOnlySince  the date, written out, from which views are reported by the visitor's browser
      * @param  bool  $peopleOnly  the whole week lies after that date
      * @param  bool  $previousPeopleOnly  so does the week before
@@ -37,6 +39,8 @@ class WeeklyDigest extends Mailable implements ShouldQueue
         public int $views,
         public int $previousViews,
         public array $pages = [],
+        public array $clicks = [],
+        public array $clickPages = [],
         public ?string $peopleOnlySince = null,
         public bool $peopleOnly = false,
         public bool $previousPeopleOnly = false,

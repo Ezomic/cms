@@ -90,7 +90,7 @@
         <p class="sub">{{ __('landing.hero_lead') }}</p>
         <div class="hero-book">@include('partials.book-call', ['contactHref' => localized_route('home').'#contact'])</div>
         <div class="acts">
-          <a class="btn pri" href="{{ localized_route('home') }}#contact">{{ __('landing.hero_primary') }}</a>
+          <a data-cta="start_project" class="btn pri" href="{{ localized_route('home') }}#contact">{{ __('landing.hero_primary') }}</a>
           <a class="btn sec" href="{{ localized_route('work.index') }}">{{ __('landing.hero_secondary') }}</a>
         </div>
       </div>
@@ -181,7 +181,7 @@
         @if ($profile->city)<dt>{{ __('landing.details_based') }}</dt><dd>{{ $profile->city }}, {{ __('landing.details_country') }}</dd>@endif
         <dt>{{ __('landing.details_area') }}</dt><dd>{{ __('landing.details_area_value') }}</dd>
         @if ($profile->kvk_number)<dt>{{ __('landing.details_kvk') }}</dt><dd>KVK {{ $profile->kvk_number }}</dd>@endif
-        @if ($profile->email)<dt>{{ __('landing.details_email') }}</dt><dd><a href="mailto:{{ $profile->email }}">{{ $profile->email }}</a></dd>@endif
+        @if ($profile->email)<dt>{{ __('landing.details_email') }}</dt><dd><a data-cta="email" href="mailto:{{ $profile->email }}">{{ $profile->email }}</a></dd>@endif
       </dl>
     </address>
   </div>
@@ -195,8 +195,8 @@
       <p class="lead">{{ __('landing.cta_lead') }}</p>
     </div>
     <div class="acts">
-      <a class="btn pri" href="{{ localized_route('home') }}#contact">{{ __('landing.cta_primary') }}</a>
-      <a class="btn sec" href="{{ localized_route('cv') }}">{{ __('landing.cta_secondary') }}</a>
+      <a data-cta="get_in_touch" class="btn pri" href="{{ localized_route('home') }}#contact">{{ __('landing.cta_primary') }}</a>
+      <a data-cta="cv" class="btn sec" href="{{ localized_route('cv') }}">{{ __('landing.cta_secondary') }}</a>
     </div>
   </div>
 </section>

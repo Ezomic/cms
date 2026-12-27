@@ -7,6 +7,7 @@ namespace App\Console\Commands;
 use App\Mail\WeeklyDigest;
 use App\Models\Booking;
 use App\Models\ContactSubmission;
+use App\Models\CtaClick;
 use App\Models\PageView;
 use App\Models\Profile;
 use App\Models\Setting;
@@ -64,6 +65,8 @@ class SendWeeklyDigest extends Command
             views: $this->total($traffic),
             previousViews: $this->total($previousTraffic),
             pages: $this->pages($traffic),
+            clicks: $this->clicks($start, $end),
+            clickPages: $this->clickPages($start, $end),
             peopleOnlySince: $peopleOnlySince?->format('j F Y'),
             peopleOnly: $peopleOnlySince !== null && $peopleOnlySince->lessThanOrEqualTo($start),
             previousPeopleOnly: $peopleOnlySince !== null && $peopleOnlySince->lessThanOrEqualTo($start->subWeek()),
@@ -125,6 +128,85 @@ class SendWeeklyDigest extends Command
         };
 
         return $first->format($format).' to '.$last->format('j F Y');
+    }
+
+    /**
+     * Clicks per contact button in the week, against the week before
+     * (CMS-176). Empty when nobody clicked anything in either week.
+     *
+     * @return list<array{label: string, clicks: int, previous: int}>
+     */
+    private function clicks(CarbonImmutable $from, CarbonImmutable $until): array
+    {
+        $week = $this->clicksPerButton($from, $until);
+        $previous = $this->clicksPerButton($from->subWeek(), $from);
+
+        if ($week === [] && $previous === []) {
+            return [];
+        }
+
+        $rows = [];
+
+        foreach (CtaClick::BUTTONS as $button => $label) {
+            $rows[] = ['label' => $label, 'clicks' => $week[$button] ?? 0, 'previous' => $previous[$button] ?? 0];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function clicksPerButton(CarbonImmutable $from, CarbonImmutable $until): array
+    {
+        $counts = [];
+
+        $rows = CtaClick::where('created_at', '>=', $from)->where('created_at', '<', $until)
+            ->selectRaw('button, count(*) as clicks')
+            ->groupBy('button')
+            ->toBase()
+            ->get();
+
+        foreach ($rows as $row) {
+            if (is_string($row->button ?? null)) {
+                $counts[$row->button] = $this->toInt($row->clicks ?? 0);
+            }
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Where the week's clicks happened: the five busiest button and page
+     * pairs.
+     *
+     * @return list<array{label: string, path: string, clicks: int}>
+     */
+    private function clickPages(CarbonImmutable $from, CarbonImmutable $until): array
+    {
+        $pairs = [];
+
+        $rows = CtaClick::where('created_at', '>=', $from)->where('created_at', '<', $until)
+            ->selectRaw('button, path, count(*) as clicks')
+            ->groupBy('button', 'path')
+            ->orderByDesc('clicks')
+            ->orderBy('path')
+            ->orderBy('button')
+            ->limit(5)
+            ->toBase()
+            ->get();
+
+        foreach ($rows as $row) {
+            if (is_string($row->button ?? null) && is_string($row->path ?? null)) {
+                $pairs[] = [
+                    'label' => CtaClick::BUTTONS[$row->button] ?? $row->button,
+                    'path' => $row->path,
+                    'clicks' => $this->toInt($row->clicks ?? 0),
+                ];
+            }
+        }
+
+        return $pairs;
     }
 
     /**

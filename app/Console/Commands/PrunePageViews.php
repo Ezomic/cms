@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\CtaClick;
 use App\Models\PageView;
 use App\Models\PageViewTotal;
 use Illuminate\Console\Command;
@@ -37,6 +38,13 @@ class PrunePageViews extends Command
         });
 
         $this->info("Rolled up and pruned {$deleted} page_view rows older than {$days} days.");
+
+        // Clicks on the contact buttons (CMS-176) are only ever read per
+        // week and per 30 days, so the old ones are simply deleted.
+        $clicks = CtaClick::where('created_at', '<', $cutoff)->delete();
+        $clicks = is_numeric($clicks) ? (int) $clicks : 0;
+
+        $this->info("Pruned {$clicks} cta_click rows older than {$days} days.");
 
         return self::SUCCESS;
     }
