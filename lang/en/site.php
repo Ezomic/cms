@@ -13,7 +13,7 @@ return [
 
     'hero_local_time' => 'local time, :city, NL',
     'hero_card_label' => 'Who you would work with',
-    'hero_client_work' => 'Recent client work',
+    'hero_client_work' => 'Client work',
     'testimonial_aria' => 'Testimonial :number',
     'project_result_label' => 'Result',
 
@@ -21,13 +21,13 @@ return [
     'status_booked' => 'Currently booked',
     'status_available_from' => 'available from :date',
 
-    'hero_actions_secondary' => 'See recent work',
+    'hero_actions_secondary' => 'See the work',
 
     'stack_headline' => 'One developer, the whole stack.',
     'stack_label' => 'Capabilities',
 
-    'work_label' => 'Case studies',
-    'work_headline' => 'Recent case studies.',
+    'work_label' => 'Work',
+    'work_headline' => 'Case studies.',
 
     'process_label' => 'How I work',
     'process_headline' => 'Four steps, no surprises.',

@@ -17,7 +17,7 @@ return [
     'fact_works_label' => 'Werkgebied',
     'fact_works_value' => 'Nederland en België, remote',
     'fact_stack_label' => 'Stack',
-    'fact_stack_value' => 'Laravel, Vue.js, MySQL',
+    'fact_stack_value' => 'Laravel, Vue.js, PostgreSQL',
     'fact_experience_label' => 'Ervaring',
     'fact_experience_value' => '9+ jaar',
 
