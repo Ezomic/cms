@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\ContactSubmissionController;
 use App\Http\Controllers\Admin\ContentGapController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\SecurityController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Auth\LoginCodeController;
+use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ChronosBookingWebhookController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CtaClickController;
@@ -46,6 +48,8 @@ $withoutSession = [
 $publicRoutes = function () use ($withoutSession): void {
     Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::get('/docs', [HomeController::class, 'docs'])->name('docs');
+    Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
+    Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
     Route::get('/work', [HomeController::class, 'work'])->name('work.index');
     Route::get('/work/tag/{slug}', [HomeController::class, 'workTag'])->name('work.tag');
     Route::get('/work/{project:slug}', [HomeController::class, 'project'])->name('project.show');
@@ -141,6 +145,11 @@ Route::middleware(['auth', HandleInertiaRequests::class])->prefix('admin')->name
     Route::post('/projects/{id}/restore', [ProjectController::class, 'restore'])->name('projects.restore');
     Route::delete('/projects/{id}/force', [ProjectController::class, 'forceDelete'])->name('projects.forceDelete');
     Route::resource('projects', ProjectController::class)->except(['show']);
+
+    Route::get('/posts/trash', [PostController::class, 'trash'])->name('posts.trash');
+    Route::post('/posts/{id}/restore', [PostController::class, 'restore'])->name('posts.restore');
+    Route::delete('/posts/{id}/force', [PostController::class, 'forceDelete'])->name('posts.forceDelete');
+    Route::resource('posts', PostController::class)->except(['show']);
 
     Route::get('/testimonials/trash', [TestimonialController::class, 'trash'])->name('testimonials.trash');
     Route::post('/testimonials/{id}/restore', [TestimonialController::class, 'restore'])->name('testimonials.restore');

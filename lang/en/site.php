@@ -164,4 +164,16 @@ return [
     'landing_all_cases' => 'All case studies →',
     'landing_cv' => 'Download CV ↓',
 
+    // Blog (CMS-169)
+    'nav_blog' => 'Blog',
+    'breadcrumb_blog' => 'Blog',
+    'blog_meta_title' => 'Blog',
+    'blog_meta_description' => 'Notes on building and running software by :name: prototypes, handovers and self-hosting.',
+    'blog_page_label' => 'Blog',
+    'blog_page_headline' => 'From the blog.',
+    'blog_page_intro' => 'Notes on building and running software: prototypes, handovers and self-hosting.',
+    'blog_no_posts' => 'No posts yet.',
+    'blog_eyebrow' => 'Blog',
+    'blog_published_label' => 'Published',
+    'blog_back_link' => '← Back to the blog',
 ];

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Post;
 use App\Models\Project;
 use App\Services\ContentLastModified;
 use App\Support\LandingPages;
@@ -20,6 +21,9 @@ class SitemapController extends Controller
         $projectsPerTag = $projects->flatMap(fn (Project $project) => array_unique($project->tagList()))->countBy();
         $indexedTags = $tags->filter(fn (string $tag): bool => $projectsPerTag[$tag] >= Project::MIN_PROJECTS_FOR_INDEXED_TAG);
 
+        // The blog is only listed once it has something to read (CMS-169).
+        $posts = Post::published()->latest('published_at')->latest('id')->get();
+
         $entries = collect([
             ['route' => 'home', 'params' => [], 'lastmod' => $lastModified->home()],
             ['route' => 'landing.enschede', 'params' => [], 'lastmod' => $lastModified->landing()],
@@ -32,7 +36,9 @@ class SitemapController extends Controller
             ['route' => 'docs', 'params' => [], 'lastmod' => $lastModified->docs()],
         ])
             ->concat($indexedTags->map(fn (string $tag) => ['route' => 'work.tag', 'params' => ['slug' => $tagSlugs->slug($tag)], 'lastmod' => $lastModified->tag($projects, $tag)]))
-            ->concat($projects->map(fn (Project $project) => ['route' => 'project.show', 'params' => ['project' => $project->slug], 'lastmod' => $project->updated_at]));
+            ->concat($projects->map(fn (Project $project) => ['route' => 'project.show', 'params' => ['project' => $project->slug], 'lastmod' => $project->updated_at]))
+            ->concat($posts->isEmpty() ? [] : [['route' => 'blog.index', 'params' => [], 'lastmod' => $posts->max('updated_at')]])
+            ->concat($posts->map(fn (Post $post) => ['route' => 'blog.show', 'params' => ['slug' => $post->slug], 'lastmod' => $post->updated_at]));
 
         return response()
             ->view('sitemap', ['entries' => $entries])

@@ -36,11 +36,13 @@ class PageViewRecordingTest extends TestCase
             'home' => ['/'],
             'docs' => ['/docs'],
             'work' => ['/work'],
+            'blog' => ['/blog'],
             'enschede' => ['/laravel-developer-enschede'],
             'remote' => ['/laravel-developer-remote'],
             'home nl' => ['/nl'],
             'docs nl' => ['/nl/docs'],
             'work nl' => ['/nl/work'],
+            'blog nl' => ['/nl/blog'],
             'enschede nl' => ['/nl/laravel-ontwikkelaar-enschede'],
             'remote nl' => ['/nl/laravel-ontwikkelaar-remote'],
         ];

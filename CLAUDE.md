@@ -4,7 +4,7 @@
 
 A freelancer portfolio CMS for Robbin Thijssen (Dutch developer/designer). The public site has a
 portfolio home page (`/`), a work archive (`/work`), project case-study pages (`/work/{slug}`), a
-client-facing docs page (`/docs`), and a CV download (`/cv.pdf`). Everything behind `/admin` is the
+client-facing docs page (`/docs`), a blog (`/blog`), and a CV download (`/cv.pdf`). Everything behind `/admin` is the
 CMS.
 
 The two halves are built differently on purpose:
@@ -13,9 +13,10 @@ The two halves are built differently on purpose:
   per-page OG images, hreflang alternates. No JavaScript framework, no build-time hydration.
 - **Admin: Inertia + Vue 3 + Tailwind v4.** Every `Admin\*` controller returns `Inertia::render`.
 
-There is no blog. It was removed in CMS-105 (the public routes had already been pulled by CMS-88).
-The `Post` model, its migrations and the `posts` table survive so the section can return without a
-data migration, but nothing in `app/` references the model.
+The blog was removed in CMS-105 and came back in CMS-169, at `/blog`, starting empty: the five posts
+from July 2026 were unpublished by a migration and their addresses redirect to the list. While no
+post is published the blog has no menu item and is not in the sitemap; `/blog` itself still answers,
+with `noindex`.
 
 ## Stack
 
@@ -82,6 +83,8 @@ never fires on merge to `main`.
 | `GET /work/{project:slug}` | `project.show` | `HomeController@project` | 404 if not published |
 | `GET /work/{project:slug}/preview` | `project.preview` | `HomeController@projectPreview` | Signed URL only; renders unpublished drafts (CMS-106) |
 | `GET /docs` | `docs` | `HomeController@docs` | Client-facing "Working with me" page |
+| `GET /blog` | `blog.index` | `BlogController@index` | Published posts, newest first (CMS-169). `noindex, follow` while empty |
+| `GET /blog/{slug}` | `blog.show` | `BlogController@show` | 404 if not published. A slug in `Post::RETIRED_SLUGS` that is not published redirects permanently to the list |
 | `GET /laravel-developer-enschede` | `landing.enschede` | `LandingController@enschede` | SEO landing page (CMS-135). Dutch twin is `GET /nl/laravel-ontwikkelaar-enschede` (`nl.landing.enschede`): different slug per language, so registered by hand outside `$publicRoutes` |
 | `GET /freelance-go-python-csharp-developer`, `/custom-software-for-small-business` | `landing.languages`, `landing.smallbusiness` | `LandingController@page` | The two template landing pages that are left (CMS-171), one data-driven action. Slugs, proof links and copy date live in `App\Support\LandingPages`, one route pair per entry, looped in `routes/web.php`. Dutch twins have their own slugs (`/nl/freelance-go-python-csharp-ontwikkelaar`, `/nl/maatwerksoftware-voor-mkb`) |
 | The removed landing addresses (Go, Python, C# / .NET, agencies, startups, Linux; English and Dutch) | (none) | `Route::permanentRedirect` | 301 to the page that replaces each one, from `LandingPages::retired()` (CMS-171). Keep them: search engines and old links still use these addresses |
@@ -111,6 +114,7 @@ The admin group also carries `HandleInertiaRequests`; it is **not** in the globa
 
 - `GET /admin` → `admin.dashboard`
 - Projects: full CRUD + trash/restore/force-delete + `POST /admin/projects/reorder`
+- Posts: full CRUD + trash/restore/force-delete. Publishing is the `published` switch on the form
 - Testimonials: full CRUD + trash/restore/force-delete
 - Skills: full CRUD + trash/restore/force-delete + `POST /admin/skills/reorder`
 - `GET|PUT /admin/profile`: profile edit
@@ -142,7 +146,7 @@ The admin group also carries `HandleInertiaRequests`; it is **not** in the globa
 | `ProjectImage` | `HasLocalizedContent` | Gallery images, ordered by `sort_order`; `caption`/`caption_nl` double as alt text via `altText()`, falling back to the project name (CMS-124) |
 | `Skill` | `BustsHomeCache`, `LogsActivity`, `SoftDeletes` | `ordered()` scope; grouped by `category` in views |
 | `Testimonial` | `BustsHomeCache`, `HasLocalizedContent`, `LogsActivity`, `SoftDeletes` | `featured=true` + latest shown on home |
-| `Post` | `BustsHomeCache`, `HasLocalizedContent`, `LogsActivity`, `SoftDeletes` | **Orphaned.** Kept for a possible blog return; no controller, route or view uses it |
+| `Post` | `BustsHomeCache`, `HasLocalizedContent`, `LogsActivity`, `SoftDeletes` | Blog posts (CMS-169). Slug auto-generated; `published_at` set the first time it is published and kept after. `published()` scope; `Post::hasPublished()` is the cached answer the public menu asks on every page (`posts.has_published`, forgotten whenever a post is saved, deleted or restored) |
 | `User` | (none) | Passkey login + emailed login code (`login_code_hash`, `login_code_expires_at`); uses `#[Fillable]`/`#[Hidden]` attributes, no password |
 | `ActivityLog` | (none) | Append-only; written by `LogsActivity` |
 | `PageView` | (none) | Append-only path + timestamp + `referrer_host`; written by `PageViewController` when a visitor's browser reports the view (CMS-175). Referrer is the **host only**, never a full URL, and own-domain referrals are stored as `direct` (CMS-115) |
@@ -173,6 +177,7 @@ The admin group also carries `HandleInertiaRequests`; it is **not** in the globa
 |------------|---------|
 | `HomeController` | `index`, `docs`, `work`, `workTag`, `project`, `projectPreview`, `cv` |
 | `OgImageController` | `home`, `project` (plus private `generate()`, `wrapText()`, `textWidth()` helpers) |
+| `BlogController` | `index`, `show` |
 | `LandingController` | `enschede`, `remote`, and `page` (every page registered in `LandingPages`, view `landing/page.blade.php`, copy in `lang/{en,nl}/pages/{key}.php`) |
 | `SitemapController` | `__invoke` (XML sitemap) |
 | `PageViewController` | `__invoke`: checks the page's token, drops reports from declared crawlers, stores path and referrer host, returns 204 (422 for a token that is not ours) |
@@ -182,8 +187,8 @@ The admin group also carries `HandleInertiaRequests`; it is **not** in the globa
 
 **Admin** (`app/Http/Controllers/Admin/`): all return `Inertia::render`
 
-`BookingController`, `ContactSubmissionController`, `ContentGapController`, `DashboardController`, `ProfileController`,
-`ProjectController`, `SecurityController`, `SkillController`, `TestimonialController`,
+`BookingController`, `ContactSubmissionController`, `ContentGapController`, `DashboardController`, `PostController`,
+`ProfileController`, `ProjectController`, `SecurityController`, `SkillController`, `TestimonialController`,
 `UserController`
 
 ### Services (`app/Services/`)
@@ -254,6 +259,8 @@ resources/js/
 | `project.blade.php` | `/work/{slug}`, `.../preview` | `$profile`, `$project` (live Eloquent model), optional `$preview` |
 | `landing/enschede.blade.php` | `/laravel-developer-enschede`, `/nl/laravel-ontwikkelaar-enschede` | `$profile`, `$proof` (live Eloquent projects bluevi, data-exchange-portal, bioscape; unpublished ones are skipped) |
 | `docs.blade.php` | `/docs` | `$profile`, `$skills` (grouped), `$projects` (live Eloquent) |
+| `blog.blade.php` | `/blog` | `$profile`, `$posts` (live Eloquent, published, newest first) |
+| `blog-post.blade.php` | `/blog/{slug}` | `$profile`, `$post` (live Eloquent). The body is printed as HTML; `Admin\PostController` passes it through `HtmlSanitizer` on save |
 | `cv.blade.php` | `/cv.pdf` | `$profile`, `$skills`, `$projects` |
 
 Shared partials live in `resources/views/partials/` (`seo`, `fonts`, `public-nav`, `public-footer`,
@@ -527,6 +534,10 @@ php artisan test --filter ProjectTest
     takes precedence over `own_product` for the group on /work and for the label a card shows. The
     CMS-173 migration featured BlueVi, the Data-Exchange Portal, Bioscape, Tracker and ID, so a new
     case study has to be featured in the admin before it shows on the home page.
+
+20. **The blog's menu item depends on a cached answer** (`Post::hasPublished()`). Change a post's
+    `published` flag through the model, never with a query builder update, or the menu keeps the
+    old answer. A post page has no share image of its own; it uses the home one (CMS-169).
 
 ## Tracker
 

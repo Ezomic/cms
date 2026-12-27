@@ -8,6 +8,7 @@ use App\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class Post extends Model
@@ -24,8 +25,40 @@ class Post extends Model
         'published_at' => 'datetime',
     ];
 
+    /**
+     * The five posts from July 2026 that were taken down when the blog came
+     * back empty (CMS-169). Their old addresses redirect to the blog list for
+     * as long as the post is not published again.
+     *
+     * @var list<string>
+     */
+    public const RETIRED_SLUGS = [
+        'loop-prompts-and-why-they-are-great',
+        'why-this-site-has-no-javascript-framework',
+        'caching-a-laravel-page-without-caching-the-csrf-token',
+        'what-i-actually-use-claude-code-for-on-client-projects',
+        'a-freelancers-checklist-before-handing-off-a-laravel-project',
+    ];
+
+    private const HAS_PUBLISHED_CACHE_KEY = 'posts.has_published';
+
+    /**
+     * Whether the blog has anything to show. The public menu asks on every
+     * page, so the answer is cached until a post changes.
+     */
+    public static function hasPublished(): bool
+    {
+        return (bool) Cache::rememberForever(self::HAS_PUBLISHED_CACHE_KEY, fn (): bool => static::published()->exists());
+    }
+
     protected static function booted(): void
     {
+        $forget = fn () => Cache::forget(self::HAS_PUBLISHED_CACHE_KEY);
+
+        static::saved($forget);
+        static::deleted($forget);
+        static::restored($forget);
+
         static::saving(function (Post $post) {
             if (! $post->slug) {
                 $post->slug = $post->uniqueSlugFrom($post->title);
