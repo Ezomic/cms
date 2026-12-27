@@ -88,4 +88,21 @@ return [
     'cta_lead' => 'Vertel me wat je bouwt en wat er nog niet werkt. Ik reageer doorgaans binnen één werkdag.',
     'cta_primary' => 'Stuur een bericht →',
     'cta_secondary' => 'Download cv ↓',
+
+    // Copy for the case cards on the Enschede and remote pages, written for
+    // buyers rather than taken from the case study's outcome.
+    'case_cards' => [
+        'bluevi' => [
+            'title' => 'BlueVi',
+            'body' => 'Langlopend werk aan een Nederlandse verzuimsoftware die door werkgevers en arbodiensten wordt gebruikt.',
+        ],
+        'portal' => [
+            'title' => 'Data-Exchange Portal',
+            'body' => 'Een portaal dat een verzuimplatform koppelt aan de HR- en salarissystemen van zijn partners, binnen een week live.',
+        ],
+        'bioscape' => [
+            'title' => 'Bioscape',
+            'body' => 'Werk aan een webapp waarin klanten van een duurzaamheidsorganisatie locaties op de kaart intekenen.',
+        ],
+    ],
 ];

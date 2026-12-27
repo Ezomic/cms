@@ -12,12 +12,12 @@ class LandingLayoutTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_the_ai_note_appears_once_on_every_landing_page_except_linux(): void
+    public function test_the_ai_note_appears_once_on_every_landing_page(): void
     {
         foreach (LandingPages::keys() as $key) {
             $html = $this->get(route('landing.'.$key))->getContent() ?: '';
 
-            $this->assertSame($key === 'linux' ? 0 : 1, substr_count($html, '<div class="ai-note">'), $key);
+            $this->assertSame(1, substr_count($html, '<div class="ai-note">'), $key);
         }
 
         foreach (['landing.enschede', 'landing.remote', 'home'] as $route) {
@@ -25,12 +25,7 @@ class LandingLayoutTest extends TestCase
         }
     }
 
-    public function test_the_dutch_linux_page_has_no_ai_note_either(): void
-    {
-        $this->get(route('nl.landing.linux'))->assertOk()->assertDontSee('<div class="ai-note">', false);
-    }
-
-    public function test_enschede_and_remote_case_cards_reuse_the_agencies_copy(): void
+    public function test_enschede_and_remote_case_cards_share_their_own_copy(): void
     {
         foreach (LandingController::PROOF_SLUGS as $i => $slug) {
             Project::create([
@@ -45,9 +40,9 @@ class LandingLayoutTest extends TestCase
 
         foreach (['/laravel-developer-enschede', '/laravel-developer-remote'] as $url) {
             $response = $this->get($url);
-            $response->assertSee(__('pages/agencies.proof_items.bluevi.body'));
-            $response->assertSee(__('pages/agencies.proof_items.portal.body'));
-            $response->assertSee(__('pages/agencies.proof_items.bioscape.body'));
+            $response->assertSee(__('landing.case_cards.bluevi.body'));
+            $response->assertSee(__('landing.case_cards.portal.body'));
+            $response->assertSee(__('landing.case_cards.bioscape.body'));
             $response->assertDontSee('Outcome with verzuim');
         }
 
@@ -59,6 +54,6 @@ class LandingLayoutTest extends TestCase
     {
         $this->assertSame('2026-12-27', LandingController::COPY_UPDATED_AT);
         $this->assertSame('2026-12-27', LandingController::REMOTE_COPY_UPDATED_AT);
-        $this->assertSame('2026-12-08', LandingPages::COPY_UPDATED_AT);
+        $this->assertSame('2026-12-27', LandingPages::COPY_UPDATED_AT);
     }
 }

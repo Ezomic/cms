@@ -49,7 +49,7 @@ return [
     ],
 
     'build_label' => 'What I build',
-    'build_headline' => 'Laravel work, from new products to old codebases.',
+    'build_headline' => 'Remote Laravel work, from a new product to an old codebase.',
     'build_intro' => 'Clients usually come to me with one of these five jobs. After a short call you get a clear quote.',
     'build_items' => [
         [
@@ -75,8 +75,8 @@ return [
     ],
 
     'proof_label' => 'Proof',
-    'proof_headline' => 'Work you can look at.',
-    'proof_intro' => 'Three case studies show how this works in practice. Each one describes the problem, what I built and what came out of it.',
+    'proof_headline' => 'Case studies you can read.',
+    'proof_intro' => 'Three case studies, each with the problem, what I built and what came out of it. Read them before we talk, so you know what to expect.',
     'proof_all' => 'All case studies →',
 
     'where_label' => 'Where I work',
@@ -90,7 +90,7 @@ return [
 
     'cta_label' => 'Get in touch',
     'cta_headline' => 'A Laravel project and no developer?',
-    'cta_lead' => 'Tell me what you are building and what is not working yet. I usually reply within one business day.',
+    'cta_lead' => 'Describe the project and where it is stuck. I usually reply within one business day.',
     'cta_primary' => 'Send a message →',
     'cta_secondary' => 'Download CV ↓',
 ];

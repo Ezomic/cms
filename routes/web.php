@@ -77,6 +77,12 @@ foreach (LandingPages::all() as $key => $page) {
     Route::get('/nl/'.$page['slug']['nl'], [LandingController::class, 'page'])->name("nl.landing.{$key}");
 }
 
+// Landing pages that were removed keep answering, with a permanent redirect to
+// the page that replaces them (CMS-171).
+foreach (LandingPages::retired() as $from => $to) {
+    Route::permanentRedirect($from, $to);
+}
+
 Route::withoutMiddleware($withoutSession)->group(function (): void {
     Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
     Route::get('/robots.txt', fn () => response("User-agent: *\nDisallow: /admin\n\nSitemap: ".route('sitemap')."\n", 200, [

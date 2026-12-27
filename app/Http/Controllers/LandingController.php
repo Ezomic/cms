@@ -23,8 +23,8 @@ class LandingController extends Controller
     public const PROOF_SLUGS = ['bluevi', 'data-exchange-portal', 'bioscape'];
 
     /**
-     * The case cards reuse the agencies page's copy for the same projects,
-     * written for buyers rather than taken from the case study's outcome.
+     * The case cards have copy of their own (`landing.case_cards`), written
+     * for buyers rather than taken from the case study's outcome.
      */
     public const PROOF_COPY_KEYS = ['bluevi' => 'bluevi', 'data-exchange-portal' => 'portal', 'bioscape' => 'bioscape'];
 

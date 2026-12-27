@@ -151,7 +151,7 @@ class CtaClickTest extends TestCase
             '/work/own-tool' => ['get_in_touch', 'cv'],
             '/laravel-developer-enschede' => ['book_call', 'start_project', 'get_in_touch', 'email', 'cv'],
             '/laravel-developer-remote' => ['book_call', 'start_project', 'get_in_touch', 'cv'],
-            '/freelance-golang-developer' => ['book_call', 'start_project', 'get_in_touch', 'cv'],
+            '/freelance-go-python-csharp-developer' => ['book_call', 'start_project', 'get_in_touch', 'cv'],
         ];
 
         foreach ($expected as $path => $buttons) {

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Support\LandingPages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -12,13 +13,24 @@ class KeywordAndAudienceLandingPagesTest extends TestCase
     use RefreshDatabase;
 
     private const PAGES = [
-        'go' => ['/freelance-golang-developer', '/nl/freelance-go-ontwikkelaar'],
-        'python' => ['/freelance-python-developer', '/nl/freelance-python-ontwikkelaar'],
-        'dotnet' => ['/freelance-csharp-dotnet-developer', '/nl/freelance-csharp-dotnet-ontwikkelaar'],
-        'agencies' => ['/software-developer-for-agencies', '/nl/software-ontwikkelaar-voor-bureaus'],
-        'founders' => ['/mvp-developer-for-startups', '/nl/mvp-ontwikkelaar-voor-startups'],
+        'languages' => ['/freelance-go-python-csharp-developer', '/nl/freelance-go-python-csharp-ontwikkelaar'],
         'smallbusiness' => ['/custom-software-for-small-business', '/nl/maatwerksoftware-voor-mkb'],
-        'linux' => ['/linux-server-setup-and-self-hosting', '/nl/linux-servers-en-self-hosting'],
+    ];
+
+    /** The addresses removed in CMS-171, each with the page it was agreed to send visitors to. */
+    private const RETIRED = [
+        '/freelance-golang-developer' => '/freelance-go-python-csharp-developer',
+        '/nl/freelance-go-ontwikkelaar' => '/nl/freelance-go-python-csharp-ontwikkelaar',
+        '/freelance-python-developer' => '/freelance-go-python-csharp-developer',
+        '/nl/freelance-python-ontwikkelaar' => '/nl/freelance-go-python-csharp-ontwikkelaar',
+        '/freelance-csharp-dotnet-developer' => '/freelance-go-python-csharp-developer',
+        '/nl/freelance-csharp-dotnet-ontwikkelaar' => '/nl/freelance-go-python-csharp-ontwikkelaar',
+        '/software-developer-for-agencies' => '/laravel-developer-remote',
+        '/nl/software-ontwikkelaar-voor-bureaus' => '/nl/laravel-ontwikkelaar-remote',
+        '/mvp-developer-for-startups' => '/custom-software-for-small-business',
+        '/nl/mvp-ontwikkelaar-voor-startups' => '/nl/maatwerksoftware-voor-mkb',
+        '/linux-server-setup-and-self-hosting' => '/',
+        '/nl/linux-servers-en-self-hosting' => '/nl',
     ];
 
     private const PRIVATE_NAMES = [
@@ -251,70 +263,113 @@ class KeywordAndAudienceLandingPagesTest extends TestCase
         $this->get('/nl')->assertSee('Werkgebieden en specialisaties');
     }
 
-    public function test_the_go_page_links_its_two_public_repositories(): void
+    public function test_the_languages_page_shows_one_example_per_language(): void
     {
-        foreach (self::PAGES['go'] as $path) {
-            $this->get($path)
+        foreach (['en' => 0, 'nl' => 1] as $locale => $index) {
+            $html = (string) $this->get(self::PAGES['languages'][$index])
                 ->assertSee('href="https://github.com/Ezomic/filebox"', false)
-                ->assertSee('href="https://github.com/Ezomic/streambox"', false);
-        }
-    }
-
-    public function test_the_dotnet_page_links_overdub_and_the_second_public_repository(): void
-    {
-        foreach (self::PAGES['dotnet'] as $path) {
-            $this->get($path)
                 ->assertSee('href="https://github.com/Ezomic/overdub"', false)
-                ->assertSee('href="https://github.com/Ezomic/valheim-core"', false);
-        }
-    }
-
-    public function test_the_python_page_describes_its_work_without_a_single_link_to_github(): void
-    {
-        foreach (self::PAGES['python'] as $path) {
-            $this->get($path)->assertOk()->assertDontSee('github.com/Ezomic/', false);
-        }
-    }
-
-    public function test_the_linux_page_links_filebox_and_streambox_and_names_no_nas_software_or_infra_repo(): void
-    {
-        foreach (self::PAGES['linux'] as $path) {
-            $html = (string) $this->get($path)
-                ->assertSee('href="https://github.com/Ezomic/filebox"', false)
-                ->assertSee('href="https://github.com/Ezomic/streambox"', false)
+                ->assertSee(e(trans('site.landing_private_note', [], $locale)), false)
                 ->getContent();
 
-            $this->assertSame(2, substr_count($html, 'href="https://github.com/Ezomic/'), "{$path} links another repository");
+            // Go and C# link their public repository; the Python example is private.
+            $this->assertSame(2, substr_count($html, 'href="https://github.com/Ezomic/'), "{$locale} links another repository");
+            $this->assertSame(3, substr_count($html, '<div class="proof">'), "{$locale} proof count");
 
-            foreach (['truenas', 'openmediavault', 'github.com/ezomic/infra', 'synology', 'unraid'] as $name) {
-                $this->assertStringNotContainsString($name, strtolower($html), "{$path} names '{$name}'");
+            foreach (['Go', 'Python', 'C# / .NET'] as $language) {
+                $this->assertMatchesRegularExpression('#<h3>'.preg_quote(e($language), '#').': #', $html, "{$locale} has no section for {$language}");
             }
         }
     }
 
-    public function test_the_linux_page_describes_the_three_examples_the_rescue_angle_and_the_care_after_a_first_job(): void
+    public function test_the_languages_page_reuses_no_proof_from_the_pages_it_replaces_beyond_one_each(): void
     {
-        $this->get(self::PAGES['linux'][0])
-            ->assertSee('NAS')
-            ->assertSee('without downtime', false)
-            ->assertSee('a first job comes first', false)
-            ->assertSee('on site', false);
-
-        // Application::setLocale() writes app.locale, so Dutch requests go last.
-        $this->get(self::PAGES['linux'][1])
-            ->assertSee('Enschede')
-            ->assertSee('NAS')
-            ->assertSee('zonder downtime', false)
-            ->assertSee('eerst een eerste opdracht', false)
-            ->assertSee('vastgelopen', false);
+        foreach (['en', 'nl'] as $locale) {
+            $this->assertSame(['filebox', 'sync', 'overdub'], array_keys(trans('pages/languages.proof_items', [], $locale)));
+        }
     }
 
-    public function test_the_linux_page_names_only_tools_the_owner_uses(): void
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function retired(): array
     {
-        $copy = strtolower(json_encode(trans('pages/linux', [], 'en'), JSON_UNESCAPED_UNICODE).json_encode(trans('pages/linux', [], 'nl'), JSON_UNESCAPED_UNICODE));
+        $cases = [];
 
-        foreach (['kubernetes', 'terraform', 'proxmox', 'aws', 'azure', 'postgres', 'apache', 'nextcloud', 'plesk', 'cpanel'] as $tool) {
-            $this->assertStringNotContainsString($tool, $copy, "linux copy names '{$tool}'");
+        foreach (self::RETIRED as $from => $to) {
+            $cases[$from] = [$from, $to];
+        }
+
+        return $cases;
+    }
+
+    #[DataProvider('retired')]
+    public function test_a_removed_address_redirects_permanently_to_the_agreed_page(string $from, string $to): void
+    {
+        $this->get($from)->assertStatus(301)->assertRedirect(url($to));
+        $this->get($to)->assertOk();
+    }
+
+    public function test_the_registry_retires_exactly_the_agreed_addresses(): void
+    {
+        $this->assertSame(self::RETIRED, LandingPages::retired());
+        $this->assertSame(['languages', 'smallbusiness'], LandingPages::keys());
+    }
+
+    public function test_the_removed_pages_are_gone_from_the_sitemap_the_home_page_and_the_footer(): void
+    {
+        $pages = [
+            (string) $this->get('/sitemap.xml')->getContent(),
+            (string) $this->get('/')->getContent(),
+            (string) $this->get('/work')->getContent(),
+            (string) $this->get('/nl')->getContent(),
+        ];
+
+        foreach ($pages as $html) {
+            foreach (array_keys(self::RETIRED) as $path) {
+                // The Dutch home page is "/nl", which every Dutch address starts with.
+                $this->assertDoesNotMatchRegularExpression('#'.preg_quote(url($path), '#').'["<]#', $html, "{$path} is still linked");
+            }
+        }
+    }
+
+    public function test_the_sitemap_lists_four_landing_pages_per_language(): void
+    {
+        $xml = (string) $this->get('/sitemap.xml')->getContent();
+
+        $landing = [
+            '/laravel-developer-enschede', '/nl/laravel-ontwikkelaar-enschede',
+            '/laravel-developer-remote', '/nl/laravel-ontwikkelaar-remote',
+            ...self::PAGES['languages'], ...self::PAGES['smallbusiness'],
+        ];
+
+        foreach ($landing as $path) {
+            $this->assertStringContainsString('<loc>'.url($path).'</loc>', $xml);
+        }
+
+        // Home, work and docs in two languages, plus the eight landing addresses.
+        $this->assertSame(14, substr_count($xml, '<url>'));
+    }
+
+    public function test_the_landing_pages_that_stay_share_no_long_passage_outside_the_shared_blocks(): void
+    {
+        foreach (['en', 'nl'] as $locale) {
+            $seen = [];
+
+            foreach (['landing', 'remote', 'pages/languages', 'pages/smallbusiness'] as $file) {
+                $copy = trans($file, [], $locale);
+                $this->assertIsArray($copy);
+                unset($copy['case_cards'], $copy['steps_items'], $copy['facts']);
+
+                array_walk_recursive($copy, function (mixed $text) use (&$seen, $file, $locale): void {
+                    if (! is_string($text) || Str::length($text) < 120) {
+                        return;
+                    }
+
+                    $this->assertArrayNotHasKey($text, $seen, "{$locale} {$file} repeats a passage of ".($seen[$text] ?? ''));
+                    $seen[$text] = $file;
+                });
+            }
         }
     }
 
@@ -327,25 +382,25 @@ class KeywordAndAudienceLandingPagesTest extends TestCase
         $this->assertCount(count($slugs), array_unique($slugs));
     }
 
-    public function test_the_linux_slug_is_case_sensitive_and_a_trailing_slash_still_resolves(): void
+    public function test_a_slug_is_case_sensitive_and_a_trailing_slash_still_resolves(): void
     {
-        $this->get(strtoupper(self::PAGES['linux'][0]))->assertNotFound();
-        $this->get('/Nl/linux-servers-en-self-hosting')->assertNotFound();
-        $this->get('/nl/Linux-Servers-En-Self-Hosting')->assertNotFound();
+        $this->get(strtoupper(self::PAGES['languages'][0]))->assertNotFound();
+        $this->get('/Nl/freelance-go-python-csharp-ontwikkelaar')->assertNotFound();
+        $this->get('/nl/Freelance-Go-Python-Csharp-Ontwikkelaar')->assertNotFound();
 
-        $this->get(self::PAGES['linux'][0].'/')->assertOk();
+        $this->get(self::PAGES['languages'][0].'/')->assertOk();
     }
 
-    public function test_the_linux_page_does_not_lean_on_a_missing_translation_key(): void
+    public function test_no_page_leans_on_a_missing_translation_key(): void
     {
-        foreach (['en', 'nl'] as $locale) {
-            $copy = (string) json_encode(trans('pages/linux', [], $locale));
+        foreach (array_keys(self::PAGES) as $key) {
+            foreach (['en', 'nl'] as $locale) {
+                $this->assertStringNotContainsString("pages/{$key}.", (string) json_encode(trans("pages/{$key}", [], $locale)));
+            }
 
-            $this->assertStringNotContainsString('pages/linux.', $copy);
-        }
-
-        foreach (self::PAGES['linux'] as $path) {
-            $this->get($path)->assertDontSee('pages/linux.', false);
+            foreach (self::PAGES[$key] as $path) {
+                $this->get($path)->assertDontSee("pages/{$key}.", false);
+            }
         }
     }
 
@@ -355,7 +410,7 @@ class KeywordAndAudienceLandingPagesTest extends TestCase
 
         foreach (array_keys(self::PAGES) as $key) {
             $this->assertSame(1, preg_match('#<loc>'.preg_quote(route("landing.{$key}"), '#').'</loc>\s*<lastmod>(\d{4}-\d{2}-\d{2})#', $xml, $match));
-            $this->assertSame('2026-12-08', $match[1]);
+            $this->assertSame('2026-12-27', $match[1]);
         }
     }
 }
