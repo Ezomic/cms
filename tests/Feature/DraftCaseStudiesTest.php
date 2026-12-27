@@ -164,7 +164,7 @@ class DraftCaseStudiesTest extends TestCase
             ->assertSeeInOrder(['Client work', 'School registration app'])
             ->assertSee('Dutch primary school');
 
-        $this->get('/work/'.SchoolRegistrationAppProjectSeeder::SLUG)->assertOk()->assertSee('456 Pest tests');
+        $this->get('/work/'.SchoolRegistrationAppProjectSeeder::SLUG)->assertOk()->assertSee('more than 450 Pest tests');
     }
 
     public function test_the_migration_skips_the_test_database_and_down_only_removes_unpublished_drafts(): void
