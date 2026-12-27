@@ -74,6 +74,7 @@ class ProjectController extends Controller
                 'year' => $project->year,
                 'published' => $project->published,
                 'featured' => $project->featured,
+                'side_project' => $project->side_project,
                 'tag_list' => $project->tagList(),
                 'image_url' => $project->imageUrl(),
                 'views' => $viewsBySlug[$project->slug ?? ''] ?? 0,
@@ -99,6 +100,7 @@ class ProjectController extends Controller
         $data['published'] = $request->boolean('published');
         $data['featured'] = $request->boolean('featured');
         $data['own_product'] = $request->boolean('own_product');
+        $data['side_project'] = $request->boolean('side_project');
 
         if ($request->hasFile('image')) {
             $data['image'] = $this->storeOptimizedImage($request->file('image'));
@@ -130,6 +132,7 @@ class ProjectController extends Controller
                 'published' => $project->published,
                 'featured' => $project->featured,
                 'own_product' => $project->own_product,
+                'side_project' => $project->side_project,
                 'meta_title' => $project->meta_title,
                 'meta_description' => $project->meta_description,
                 'image_url' => $project->imageUrl(),
@@ -159,6 +162,7 @@ class ProjectController extends Controller
         $data['published'] = $request->boolean('published');
         $data['featured'] = $request->boolean('featured');
         $data['own_product'] = $request->boolean('own_product');
+        $data['side_project'] = $request->boolean('side_project');
 
         if ($request->hasFile('image')) {
             if ($project->image) {
@@ -263,6 +267,7 @@ class ProjectController extends Controller
             'body' => ['nullable', 'string', 'max:200000'],
             'featured' => ['nullable', 'boolean'],
             'own_product' => ['nullable', 'boolean'],
+            'side_project' => ['nullable', 'boolean'],
             'tags' => ['nullable', 'string', 'max:255'],
             'sort_order' => ['nullable', 'integer'],
             'meta_title' => ['nullable', 'string', 'max:255'],

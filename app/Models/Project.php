@@ -20,7 +20,7 @@ class Project extends Model
     public const MIN_PROJECTS_FOR_INDEXED_TAG = 3;
 
     protected $fillable = [
-        'name', 'image', 'image_alt', 'slug', 'github_url', 'client_name', 'year', 'description', 'outcome', 'body', 'published', 'featured', 'own_product', 'tags', 'sort_order', 'meta_title', 'meta_description',
+        'name', 'image', 'image_alt', 'slug', 'github_url', 'client_name', 'year', 'description', 'outcome', 'body', 'published', 'featured', 'own_product', 'side_project', 'tags', 'sort_order', 'meta_title', 'meta_description',
         'description_nl', 'outcome_nl', 'body_nl', 'image_alt_nl', 'meta_title_nl', 'meta_description_nl',
     ];
 
@@ -28,6 +28,7 @@ class Project extends Model
         'published' => 'boolean',
         'featured' => 'boolean',
         'own_product' => 'boolean',
+        'side_project' => 'boolean',
     ];
 
     protected static function booted(): void
@@ -112,14 +113,24 @@ class Project extends Model
     }
 
     /**
-     * Who the work was for, as shown on the site: own products get one
-     * translated label instead of whatever the client field says.
+     * Not built for a client: an own product or a side project. These show a
+     * kind instead of a client and get no "Start a similar project" button.
+     */
+    public function isOwnWork(): bool
+    {
+        return $this->own_product || $this->side_project;
+    }
+
+    /**
+     * Who the work was for, as shown on the site: own products and side
+     * projects get one translated label instead of whatever the client field
+     * says.
      */
     public function clientLabel(): ?string
     {
-        $ownLabel = __('site.own_product_label');
+        $label = __($this->side_project ? 'site.side_project_label' : 'site.own_product_label');
 
-        return $this->own_product && is_string($ownLabel) ? $ownLabel : $this->client_name;
+        return $this->isOwnWork() && is_string($label) ? $label : $this->client_name;
     }
 
     public function imageUrl(): ?string

@@ -80,7 +80,7 @@
     <span class="eyebrow">{{ __('site.project_eyebrow') }}</span>
     <h1>{{ $project->name }}</h1>
     <dl class="cs-meta">
-      @if ($project->own_product)
+      @if ($project->isOwnWork())
         <div><dt>{{ __('site.project_kind_label') }}</dt><dd>{{ $project->clientLabel() }}</dd></div>
       @elseif ($project->client_name)
         <div><dt>{{ __('site.project_client_label') }}</dt><dd>{{ $project->client_name }}</dd></div>
@@ -148,7 +148,7 @@
       <div class="lab">{{ __('site.project_cta_lead') }}</div>
       <h3>{{ __('site.project_cta_headline') }}</h3>
     </div>
-    @if ($project->own_product)
+    @if ($project->isOwnWork())
       <a data-cta="get_in_touch" class="btn pri" href="{{ localized_route('home') }}#contact">{{ __('site.project_cta_button_own') }}</a>
     @else
       <a data-cta="start_project" class="btn pri" href="{{ localized_route('home') }}?ref={{ urlencode($project->slug) }}#contact">{{ __('site.project_cta_button') }}</a>

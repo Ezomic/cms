@@ -68,7 +68,7 @@ class WorkPageTest extends TestCase
 
         $html = $this->get('/work')->getContent() ?: '';
 
-        $this->assertStringContainsString('<p class="intro">Client work first', $html);
+        $this->assertStringContainsString('<p class="intro">Client work first, then the products I build and run myself, then side projects.', $html);
         $this->assertStringContainsString('Have a project like these?', $html);
         $this->assertStringContainsString('book-call', $html);
         $this->assertStringNotContainsString('filter-btn', $html);
@@ -114,5 +114,128 @@ class WorkPageTest extends TestCase
 
         $this->assertSame([1, 1], DB::table('projects')->whereIn('id', $own)->pluck('own_product')->map(fn ($v) => (int) $v)->all());
         $this->assertSame(0, (int) DB::table('projects')->where('id', $client)->value('own_product'));
+    }
+
+    public function test_side_projects_form_a_third_group_after_client_work_and_own_products(): void
+    {
+        $this->project('Weekend Recorder', ['client_name' => 'Personal project', 'own_product' => true, 'side_project' => true, 'sort_order' => 0]);
+        $this->project('Own Tool', ['client_name' => 'Thijssen Software', 'own_product' => true, 'sort_order' => 1]);
+        $this->project('Client Platform', ['client_name' => 'Acme BV', 'sort_order' => 2]);
+
+        $html = $this->get('/work')->getContent() ?: '';
+
+        $client = strpos($html, '<h2 id="work-client">Client work</h2>');
+        $own = strpos($html, '<h2 id="work-own">Own products</h2>');
+        $side = strpos($html, '<h2 id="work-side">Side projects</h2>');
+
+        $this->assertNotFalse($client);
+        $this->assertNotFalse($own);
+        $this->assertNotFalse($side);
+        $this->assertLessThan($own, $client);
+        $this->assertLessThan($side, $own);
+
+        // Each card sits under its own heading, whatever the sort order says.
+        $this->assertGreaterThan($client, strpos($html, 'Client Platform'));
+        $this->assertLessThan($own, strpos($html, 'Client Platform'));
+        $this->assertGreaterThan($own, strpos($html, 'Own Tool'));
+        $this->assertLessThan($side, strpos($html, 'Own Tool'));
+        $this->assertGreaterThan($side, strpos($html, 'Weekend Recorder'));
+
+        $this->get('/nl/work')->assertSeeInOrder(['Klantwerk', 'Eigen producten', 'Zijprojecten']);
+    }
+
+    public function test_a_side_project_is_not_listed_twice(): void
+    {
+        $this->project('Weekend Recorder', ['own_product' => true, 'side_project' => true]);
+
+        $html = $this->get('/work')->getContent() ?: '';
+
+        $this->assertSame(1, substr_count($html, 'href="'.url('/work/weekend-recorder').'"'));
+        $this->assertStringNotContainsString('id="work-own"', $html);
+        $this->assertStringNotContainsString('id="work-client"', $html);
+    }
+
+    public function test_the_side_projects_heading_is_left_out_when_there_are_none(): void
+    {
+        $this->project('Client Platform', ['client_name' => 'Acme BV']);
+        $this->project('Own Tool', ['own_product' => true]);
+
+        $this->get('/work')->assertSee('Own products')->assertDontSee('id="work-side"', false);
+    }
+
+    public function test_side_projects_show_a_translated_label_and_no_start_a_similar_project_button(): void
+    {
+        $this->project('Weekend Recorder', ['client_name' => 'Personal project', 'side_project' => true]);
+
+        $this->get('/work')->assertSee('Side project')->assertDontSee('Personal project');
+        $this->get('/work/weekend-recorder')
+            ->assertOk()
+            ->assertSee('<dd>Side project</dd>', false)
+            ->assertDontSee('Start a similar project')
+            ->assertSee('Get in touch →');
+        $this->get('/nl/work/weekend-recorder')->assertOk()->assertSee('<dd>Zijproject</dd>', false);
+    }
+
+    public function test_side_projects_stay_reachable_on_tag_pages_and_in_the_sitemap(): void
+    {
+        $this->project('Weekend Recorder', ['side_project' => true, 'tags' => 'Audio']);
+
+        $this->get('/work/tag/Audio')->assertOk()->assertSee('Weekend Recorder');
+        $this->get('/sitemap.xml')->assertOk()->assertSee('/work/weekend-recorder');
+    }
+
+    private function runTheSideProjectMigration(): void
+    {
+        $migration = require database_path('migrations/2026_12_27_130000_add_side_project_to_projects_and_choose_the_home_page.php');
+        $migration->down();
+        $migration->up();
+    }
+
+    public function test_the_migration_moves_hablas_and_overdub_and_chooses_the_home_page(): void
+    {
+        foreach (['BlueVi', 'Data-Exchange Portal', 'Bioscape'] as $name) {
+            $this->project($name, ['client_name' => 'Client']);
+        }
+
+        foreach (['Tracker', 'ID', 'Hablas', 'Overdub'] as $name) {
+            $this->project($name, ['own_product' => true]);
+        }
+
+        $this->project('Tempo', ['own_product' => true, 'published' => false]);
+        $this->get('/')->assertSee('Overdub');
+
+        $this->runTheSideProjectMigration();
+
+        $this->assertEqualsCanonicalizing(['hablas', 'overdub'], Project::where('side_project', true)->pluck('slug')->all());
+        $this->assertEqualsCanonicalizing(
+            ['bluevi', 'data-exchange-portal', 'bioscape', 'tracker', 'id'],
+            Project::where('featured', true)->pluck('slug')->all(),
+        );
+
+        // The cached home page was cleared: the five show, the side projects do not.
+        $this->get('/')
+            ->assertSee('BlueVi')->assertSee('Data-Exchange Portal')->assertSee('Bioscape')
+            ->assertSee(url('/work/tracker'))->assertSee(url('/work/id'))
+            ->assertDontSee(url('/work/hablas'))->assertDontSee(url('/work/overdub'));
+
+        foreach (['/work/hablas', '/work/overdub', '/nl/work/hablas', '/nl/work/overdub'] as $path) {
+            $this->get($path)->assertOk();
+        }
+    }
+
+    public function test_the_migration_leaves_a_home_page_choice_made_in_the_admin_alone(): void
+    {
+        $this->project('BlueVi');
+        $this->project('Hablas', ['own_product' => true]);
+        $chosen = $this->project('Chosen Case', ['featured' => true]);
+
+        $migration = require database_path('migrations/2026_12_27_130000_add_side_project_to_projects_and_choose_the_home_page.php');
+        DB::table('projects')->update(['side_project' => false]);
+        $migration->down();
+        $chosen->update(['featured' => true]);
+        $migration->up();
+
+        $this->assertSame(['chosen-case'], Project::where('featured', true)->pluck('slug')->all());
+        $this->assertSame(['hablas'], Project::where('side_project', true)->pluck('slug')->all());
     }
 }

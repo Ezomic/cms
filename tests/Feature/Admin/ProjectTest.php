@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
 class ProjectTest extends TestCase
@@ -36,6 +37,42 @@ class ProjectTest extends TestCase
 
         $response->assertRedirect('/admin/projects');
         $this->assertDatabaseHas('projects', ['name' => 'New Project', 'client_name' => 'Acme Inc']);
+    }
+
+    public function test_admin_can_choose_the_home_page_and_the_group_per_project(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post('/admin/projects', [
+            'name' => 'Weekend Recorder',
+            'featured' => false,
+            'own_product' => true,
+            'side_project' => true,
+            'sort_order' => 1,
+        ])->assertRedirect('/admin/projects');
+
+        $project = Project::where('name', 'Weekend Recorder')->firstOrFail();
+        $this->assertTrue($project->side_project);
+        $this->assertFalse($project->featured);
+
+        $this->actingAs($user)->put("/admin/projects/{$project->id}", [
+            'name' => 'Weekend Recorder',
+            'featured' => true,
+            'side_project' => false,
+            'sort_order' => 1,
+        ])->assertRedirect();
+
+        $project->refresh();
+        $this->assertFalse($project->side_project);
+        $this->assertFalse($project->own_product);
+        $this->assertTrue($project->featured);
+
+        $this->actingAs($user)->get("/admin/projects/{$project->id}/edit")->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->where('project.side_project', false)
+                ->where('project.featured', true)
+                ->etc()
+        );
     }
 
     public function test_admin_can_set_project_meta_fields(): void

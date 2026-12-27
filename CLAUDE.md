@@ -77,7 +77,7 @@ never fires on merge to `main`.
 | Route | Name | Controller method | Notes |
 |-------|------|-------------------|-------|
 | `GET /` | `home` | `HomeController@index` | Data cached forever, per locale, under `home.page.v2.{en,nl}` |
-| `GET /work` | `work.index` | `HomeController@work` | Archive with client-side JS tag filter |
+| `GET /work` | `work.index` | `HomeController@work` | Every published project, in three groups: client work, own products, side projects (CMS-173). An empty group has no heading |
 | `GET /work/tag/{tag}` | `work.tag` | `HomeController@workTag` | Server-rendered tag filter page for SEO; 404 if tag doesn't exist |
 | `GET /work/{project:slug}` | `project.show` | `HomeController@project` | 404 if not published |
 | `GET /work/{project:slug}/preview` | `project.preview` | `HomeController@projectPreview` | Signed URL only; renders unpublished drafts (CMS-106) |
@@ -137,7 +137,7 @@ The admin group also carries `HandleInertiaRequests`; it is **not** in the globa
 | Model | Traits | Notes |
 |-------|--------|-------|
 | `Profile` | `BustsHomeCache`, `HasLocalizedContent`, `LogsActivity` | Always access via `Profile::current()`, never `find(1)` |
-| `Project` | `BustsHomeCache`, `HasLocalizedContent`, `LogsActivity`, `SoftDeletes` | Slug auto-generated on save; `published()`, `featured()` and `ordered()` scopes; `tagList()`, `imageUrl()`, `imageAlt()`, `relatedProjects()` helpers; `images()` hasMany |
+| `Project` | `BustsHomeCache`, `HasLocalizedContent`, `LogsActivity`, `SoftDeletes` | Slug auto-generated on save; `published()`, `featured()` and `ordered()` scopes; `own_product` and `side_project` decide the group on /work and `isOwnWork()` covers both (CMS-173); `tagList()`, `imageUrl()`, `imageAlt()`, `relatedProjects()` helpers; `images()` hasMany |
 | `ProjectImage` | `HasLocalizedContent` | Gallery images, ordered by `sort_order`; `caption`/`caption_nl` double as alt text via `altText()`, falling back to the project name (CMS-124) |
 | `Skill` | `BustsHomeCache`, `LogsActivity`, `SoftDeletes` | `ordered()` scope; grouped by `category` in views |
 | `Testimonial` | `BustsHomeCache`, `HasLocalizedContent`, `LogsActivity`, `SoftDeletes` | `featured=true` + latest shown on home |
@@ -520,6 +520,12 @@ php artisan test --filter ProjectTest
     `CtaClick::BUTTONS` (`CtaClickTest` checks every marker in the views). The script only listens:
     it never prevents the click or waits for the report. Buttons on pages without a page view token
     (previews, error pages) are not counted (CMS-176).
+
+19. **Which projects the home page shows is the `featured` flag**: with at least one published
+    project featured, only those show; with none, every published project does. `side_project`
+    takes precedence over `own_product` for the group on /work and for the label a card shows. The
+    CMS-173 migration featured BlueVi, the Data-Exchange Portal, Bioscape, Tracker and ID, so a new
+    case study has to be featured in the admin before it shows on the home page.
 
 ## Tracker
 

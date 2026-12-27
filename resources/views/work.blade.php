@@ -36,8 +36,9 @@
 @section('content')
 @php
     $groups = [
-        'client' => $projects->filter(fn ($project) => ! $project->own_product)->values(),
-        'own' => $projects->filter(fn ($project) => $project->own_product)->values(),
+        'client' => $projects->filter(fn ($project) => ! $project->own_product && ! $project->side_project)->values(),
+        'own' => $projects->filter(fn ($project) => $project->own_product && ! $project->side_project)->values(),
+        'side' => $projects->filter(fn ($project) => $project->side_project)->values(),
     ];
 @endphp
 <div class="wrap">
