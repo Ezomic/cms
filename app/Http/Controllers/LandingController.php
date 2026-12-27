@@ -2,18 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Concerns\RecordsPageViews;
 use App\Models\Profile;
 use App\Models\Project;
 use App\Support\LandingPages;
+use App\Support\PageViewToken;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class LandingController extends Controller
 {
-    use RecordsPageViews;
-
     /**
      * The landing copy lives in lang files, so no updated_at tracks it.
      * Bump this date whenever the copy or layout changes (sitemap lastmod).
@@ -45,8 +43,6 @@ class LandingController extends Controller
         $key = Str::after((string) $request->route()?->getName(), 'landing.');
         abort_unless(in_array($key, LandingPages::keys(), true), 404);
 
-        $this->recordPageView();
-
         $slugs = LandingPages::projectSlugs($key);
         $published = $slugs === [] ? [] : Project::published()->whereIn('slug', $slugs)->pluck('slug')->all();
 
@@ -70,6 +66,7 @@ class LandingController extends Controller
             'page' => $key,
             'lang' => 'pages/'.$key,
             'proof' => $proof,
+            'pageViewToken' => PageViewToken::forRequest(request()),
         ]);
     }
 
@@ -78,13 +75,12 @@ class LandingController extends Controller
      */
     private function landing(string $view): View
     {
-        $this->recordPageView();
-
         $bySlug = Project::published()->whereIn('slug', self::PROOF_SLUGS)->get()->keyBy('slug');
 
         return view($view, [
             'profile' => Profile::current(),
             'proof' => collect(self::PROOF_SLUGS)->map(fn (string $slug): ?Project => $bySlug->get($slug))->filter()->values(),
+            'pageViewToken' => PageViewToken::forRequest(request()),
         ]);
     }
 }

@@ -17,6 +17,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\OgImageController;
+use App\Http\Controllers\PageViewController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\VerifyChronosSignature;
@@ -84,6 +85,17 @@ Route::withoutMiddleware($withoutSession)->group(function (): void {
     Route::get('/og/home.png', [OgImageController::class, 'home'])->name('og.home');
     Route::get('/og/work/{project:slug}.png', [OgImageController::class, 'project'])->name('og.project');
 });
+
+// The script in the public layout reports a page view here once the page is
+// on a visitor's screen (CMS-175). It carries a token the page was served
+// with, which names the path and is signed, so there is no session to check
+// against: session, cookies and the CSRF token are dropped on purpose, and
+// the answer sets no cookie. One address for both languages; the path that
+// is counted comes from the token.
+Route::post('/seen', PageViewController::class)
+    ->name('page-views.store')
+    ->withoutMiddleware($withoutSession)
+    ->middleware('throttle:page-views');
 
 // Chronos pushes each booking and cancellation here (CMS-153). A server calls
 // it, not a browser, so the whole web group is dropped: no session, cookies or

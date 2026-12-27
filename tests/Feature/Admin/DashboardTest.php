@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Models\ActivityLog;
 use App\Models\PageView;
 use App\Models\PageViewTotal;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -81,25 +82,94 @@ class DashboardTest extends TestCase
         );
     }
 
-    public function test_top_paths_merge_live_and_rolled_up_counts(): void
+    private function countingPeopleSince(string $moment): void
     {
-        $user = User::factory()->create();
+        Setting::updateOrCreate(['name' => Setting::PAGE_VIEWS_PEOPLE_ONLY_SINCE], ['value' => $moment]);
+    }
 
-        PageView::create(['path' => '/']);
-        PageView::create(['path' => '/docs']);
-        PageView::create(['path' => '/docs']);
-        PageView::create(['path' => '/docs']);
+    private function pageView(string $path, int $daysAgo = 0, string $referrer = PageView::DIRECT): void
+    {
+        PageView::create(['path' => $path, 'referrer_host' => $referrer])
+            ->forceFill(['created_at' => now()->subDays($daysAgo)])->save();
+    }
+
+    public function test_top_paths_cover_the_last_30_days_and_leave_the_rolled_up_history_out(): void
+    {
+        $this->countingPeopleSince(now()->subDays(60)->toDateTimeString());
+
+        $this->pageView('/');
+        $this->pageView('/docs', 3);
+        $this->pageView('/docs', 10);
+        $this->pageView('/docs', 20);
+        $this->pageView('/work', 45);
         PageViewTotal::create(['path' => '/', 'views' => 10]);
         PageViewTotal::create(['path' => '/work', 'views' => 4]);
 
-        $this->actingAs($user)->get('/admin')->assertInertia(
+        $this->actingAs(User::factory()->create())->get('/admin')->assertInertia(
             fn (Assert $page) => $page
+                ->count('topPaths', 2)
+                ->where('topPaths.0.path', '/docs')
+                ->where('topPaths.0.views', 3)
+                ->where('topPaths.1.path', '/')
+                ->where('topPaths.1.views', 1)
+                ->where('rankedFromStart', false)
+                ->where('peopleOnlySince', now()->subDays(60)->toDateString())
+                ->where('pageViewCount', 19)
+                ->etc()
+        );
+    }
+
+    /**
+     * Before that day most rows are programs fetching pages. They would lead
+     * both rankings for a month if the window reached back past it.
+     */
+    public function test_the_rankings_never_reach_back_past_the_day_counting_moved_to_the_browser(): void
+    {
+        $this->countingPeopleSince(now()->subDays(5)->toDateTimeString());
+
+        for ($i = 0; $i < 6; $i++) {
+            $this->pageView('/crawled', 12, 'spam.example');
+        }
+        $this->pageView('/work', 2, 'google.com');
+        $this->pageView('/work', 1, 'google.com');
+        $this->pageView('/', 1);
+
+        $this->actingAs(User::factory()->create())->get('/admin')->assertInertia(
+            fn (Assert $page) => $page
+                ->count('topPaths', 2)
+                ->where('topPaths.0.path', '/work')
+                ->where('topPaths.0.views', 2)
+                ->where('topPaths.1.path', '/')
+                ->where('topReferrers.0.host', 'google.com')
+                ->where('topReferrers.0.views', 2)
+                ->where('rankedFromStart', true)
+                ->where('peopleOnlySince', now()->subDays(5)->toDateString())
+                // The old figures stay in the totals and in the chart.
+                ->where('pageViewCount', 9)
+                ->where('sparkline', fn ($days) => collect($days)->sum() === 9)
+                ->etc()
+        );
+    }
+
+    public function test_the_start_date_is_stored_when_the_migration_runs(): void
+    {
+        $since = Setting::moment(Setting::PAGE_VIEWS_PEOPLE_ONLY_SINCE);
+
+        $this->assertNotNull($since);
+        $this->assertTrue($since->lessThanOrEqualTo(now()));
+    }
+
+    public function test_without_a_start_date_the_dashboard_still_renders(): void
+    {
+        Setting::query()->delete();
+        $this->pageView('/', 3);
+
+        $this->actingAs(User::factory()->create())->get('/admin')->assertInertia(
+            fn (Assert $page) => $page
+                ->where('peopleOnlySince', null)
+                ->where('rankedFromStart', false)
                 ->where('topPaths.0.path', '/')
-                ->where('topPaths.0.views', 11)
-                ->where('topPaths.1.path', '/work')
-                ->where('topPaths.1.views', 4)
-                ->where('topPaths.2.path', '/docs')
-                ->where('topPaths.2.views', 3)
+                ->etc()
         );
     }
 }

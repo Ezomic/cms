@@ -177,6 +177,32 @@
     });
   })();
 </script>
+@isset($pageViewToken)
+{{-- Page views are counted here, not on the server (CMS-175): once, when the
+     page is actually on screen. No cookie, and only the referring address is
+     sent along, of which the server keeps the host. --}}
+<script>
+  (function(){
+    if (navigator.webdriver || !window.fetch) return;
+    var sent = false;
+    function report(){
+      if (sent || document.visibilityState !== 'visible') return;
+      sent = true;
+      try {
+        fetch(@json(route('page-views.store', [], false)), {
+          method: 'POST',
+          keepalive: true,
+          credentials: 'omit',
+          headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+          body: JSON.stringify({token: @json($pageViewToken), referrer: document.referrer})
+        }).catch(function(){});
+      } catch (e) {}
+    }
+    report();
+    document.addEventListener('visibilitychange', report);
+  })();
+</script>
+@endisset
 <script src="/js/night-grid.js" defer></script>
 @stack('scripts')
 

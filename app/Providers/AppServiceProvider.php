@@ -46,6 +46,12 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(10)->by((string) $request->ip());
         });
 
+        // A person opens a handful of pages a minute. This caps how far one
+        // address can push the figures by replaying a page's token.
+        RateLimiter::for('page-views', function (Request $request) {
+            return Limit::perMinute(30)->by((string) $request->ip());
+        });
+
         RateLimiter::for('chronos-webhook', function (Request $request) {
             return Limit::perMinute(60)->by((string) $request->ip());
         });

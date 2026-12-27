@@ -9,6 +9,7 @@ use App\Models\Booking;
 use App\Models\ContactSubmission;
 use App\Models\PageView;
 use App\Models\Profile;
+use App\Models\Setting;
 use App\Support\SearchEngines;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -42,10 +43,13 @@ class SendWeeklyDigest extends Command
         $traffic = $this->traffic($start, $end);
         $previousTraffic = $this->traffic($start->subWeek(), $start);
 
-        // Leads and search visits lead the email. The raw page view total is
-        // mostly "direct" visits, a share of them automated traffic posing as
-        // browsers, so it swings week to week for reasons no content change
-        // causes. It stays, as a footnote, for spotting a bot spike.
+        // Since CMS-175 a view is reported by the visitor's browser, so the
+        // totals count people. A week that started before that moment still
+        // holds automated traffic posing as browsers: its total swings for
+        // reasons no content change causes, and stays a footnote. A week that
+        // lies wholly after it gets its own section, with the top pages.
+        $peopleOnlySince = Setting::moment(Setting::PAGE_VIEWS_PEOPLE_ONLY_SINCE);
+
         $digest = new WeeklyDigest(
             period: $this->period($start, $end->subDay()),
             enquiries: ContactSubmission::where('created_at', '>=', $start)->where('created_at', '<', $end)->count(),
@@ -59,6 +63,10 @@ class SendWeeklyDigest extends Command
             referrals: $this->referrals($traffic),
             views: $this->total($traffic),
             previousViews: $this->total($previousTraffic),
+            pages: $this->pages($traffic),
+            peopleOnlySince: $peopleOnlySince?->format('j F Y'),
+            peopleOnly: $peopleOnlySince !== null && $peopleOnlySince->lessThanOrEqualTo($start),
+            previousPeopleOnly: $peopleOnlySince !== null && $peopleOnlySince->lessThanOrEqualTo($start->subWeek()),
         );
 
         if ($digest->isQuiet()) {
@@ -157,6 +165,17 @@ class SendWeeklyDigest extends Command
         $top = $this->top($traffic->filter(fn (array $row): bool => SearchEngines::isSearchEngine($row['host'])), 'path');
 
         return array_map(fn (array $row): array => ['path' => $row['name'], 'views' => $row['views']], $top);
+    }
+
+    /**
+     * The most viewed pages, whatever brought the visitor there.
+     *
+     * @param  Collection<int, array{path: string, host: string, views: int}>  $traffic
+     * @return list<array{path: string, views: int}>
+     */
+    private function pages(Collection $traffic): array
+    {
+        return array_map(fn (array $row): array => ['path' => $row['name'], 'views' => $row['views']], $this->top($traffic, 'path'));
     }
 
     /**
