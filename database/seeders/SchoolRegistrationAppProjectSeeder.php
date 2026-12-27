@@ -52,12 +52,12 @@ class SchoolRegistrationAppProjectSeeder extends Seeder
             'meta_title' => 'School registration app: weekly goals per child in Laravel',
             'meta_description' => 'A Laravel web app made to replace a teacher\'s weekly Word form for goals per child, with minimal data, access per group and an audit log from day one.',
             'description' => 'A web app for a kindergarten teacher at a Dutch primary school, to record the weekly goals per child. It was made to replace a Word form she filled in by hand. Built with Laravel, Blade and Alpine.js, with minimal data, access per group, an audit log, export and retention in place from the first day.',
-            'outcome' => 'The core was built in the first days, from 18 to 20 July 2026: registering per day, the week overview, roles, the audit log, the export of a child\'s file and sign-in. One class started using it on 17 August 2026 in place of the Word form.',
+            'outcome' => 'The core was built from 18 to 20 July 2026: registering per day, the week overview, roles, the audit log, the export of a child\'s file and sign-in. One class started using it on 17 August 2026 in place of the Word form.',
             'body' => $this->bodyEn(),
             'meta_title_nl' => 'Registratie-app voor een school: weekdoelen per kind in Laravel',
             'meta_description_nl' => 'Een Laravel-webapp die het Word-formulier van een leerkracht voor weekdoelen per kind moest vervangen, met minimale gegevens en een auditlog vanaf dag één.',
             'description_nl' => 'Een webapp voor een kleuterleerkracht van een Nederlandse basisschool, om de weekdoelen per kind bij te houden. De app is gemaakt om een Word-formulier te vervangen dat ze met de hand invulde. Gebouwd met Laravel, Blade en Alpine.js, met minimale gegevens, toegang per groep, een auditlog, export en een bewaartermijn vanaf de eerste dag.',
-            'outcome_nl' => 'De kern is in de eerste dagen gebouwd, van 18 tot en met 20 juli 2026: registreren per dag, het weekoverzicht, rollen, het auditlog, de export van een kinddossier en inloggen. Eén klas is er op 17 augustus 2026 mee gaan werken in plaats van het Word-formulier.',
+            'outcome_nl' => 'De kern is van 18 tot en met 20 juli 2026 gebouwd: registreren per dag, het weekoverzicht, rollen, het auditlog, de export van een kinddossier en inloggen. Eén klas is er op 17 augustus 2026 mee gaan werken in plaats van het Word-formulier.',
             'body_nl' => $this->bodyNl(),
         ];
     }

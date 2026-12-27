@@ -143,6 +143,25 @@ class DraftCaseStudiesTest extends TestCase
         $this->assertSame(1, Project::withTrashed()->where('slug', $slug)->count());
     }
 
+    /**
+     * These columns are varchar(255). SQLite does not enforce that, PostgreSQL
+     * refuses the insert, so the limit is checked here.
+     *
+     * @param  class-string<Seeder>  $seeder
+     */
+    #[DataProvider('drafts')]
+    public function test_the_short_fields_fit_their_columns(string $seeder, string $slug): void
+    {
+        $project = $this->seedDraft($seeder, $slug);
+
+        foreach (['name', 'client_name', 'year', 'tags', 'outcome', 'outcome_nl', 'meta_title', 'meta_title_nl', 'meta_description', 'meta_description_nl'] as $field) {
+            $value = $project->getAttribute($field);
+
+            $this->assertIsString($value, $field);
+            $this->assertLessThanOrEqual(255, mb_strlen($value), $field);
+        }
+    }
+
     public function test_the_drafts_sort_after_the_existing_case_studies(): void
     {
         Project::create(['name' => 'Existing', 'body' => 'x', 'published' => true, 'sort_order' => 8]);
