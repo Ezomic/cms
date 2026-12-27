@@ -24,6 +24,7 @@ interface ProjectData {
     published: boolean;
     featured: boolean;
     own_product: boolean;
+    side_project: boolean;
     meta_title: string | null;
     meta_description: string | null;
     image_url: string | null;
@@ -55,6 +56,7 @@ const form = useForm({
     published: props.project?.published ?? false,
     featured: props.project?.featured ?? false,
     own_product: props.project?.own_product ?? false,
+    side_project: props.project?.side_project ?? false,
     meta_title: props.project?.meta_title ?? '',
     meta_description: props.project?.meta_description ?? '',
     image_alt: props.project?.image_alt ?? '',
@@ -268,6 +270,17 @@ const submit = () => {
                             <p class="text-muted-foreground mt-1 text-xs">
                                 Own products are listed apart from client work on /work, show "Own product" instead of the client name, and
                                 get no "Start a similar project" button.
+                            </p>
+                        </div>
+                        <div>
+                            <Label>Side project</Label>
+                            <div class="flex items-center gap-2.5">
+                                <Switch v-model="form.side_project" />
+                                <span class="text-sm">{{ form.side_project ? 'Side project' : 'Not a side project' }}</span>
+                            </div>
+                            <p class="text-muted-foreground mt-1 text-xs">
+                                Side projects get their own group on /work, after client work and own products, and show "Side project"
+                                instead of the client name.
                             </p>
                         </div>
                         <div>

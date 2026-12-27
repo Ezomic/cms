@@ -131,13 +131,15 @@ return [
 
     'work_page_label' => 'Case studies',
     'work_page_headline' => 'All case studies.',
-    'work_page_intro' => 'Client work first, then the products I build and run myself. Open one to see the problem, what I built and what it changed.',
+    'work_page_intro' => 'Client work first, then the products I build and run myself, then side projects. Open one to see the problem, what I built and what it changed.',
     'work_tag_headline' => 'Case studies using :tag.',
     'work_client_heading' => 'Client work',
     'work_own_heading' => 'Own products',
+    'work_side_heading' => 'Side projects',
     'work_cta_headline' => 'Have a project like these?',
     'work_no_projects' => 'No case studies yet.',
     'own_product_label' => 'Own product',
+    'side_project_label' => 'Side project',
     'project_kind_label' => 'Type',
     'project_cta_button_own' => 'Get in touch →',
 

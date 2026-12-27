@@ -131,13 +131,15 @@ return [
 
     'work_page_label' => 'Case studies',
     'work_page_headline' => 'Alle case studies.',
-    'work_page_intro' => 'Eerst klantwerk, daarna de producten die ik zelf bouw en onderhoud. Open er een om te zien wat het probleem was, wat ik bouwde en wat het opleverde.',
+    'work_page_intro' => 'Eerst klantwerk, daarna de producten die ik zelf bouw en onderhoud, en tot slot zijprojecten. Open er een om te zien wat het probleem was, wat ik bouwde en wat het opleverde.',
     'work_tag_headline' => 'Case studies met :tag.',
     'work_client_heading' => 'Klantwerk',
     'work_own_heading' => 'Eigen producten',
+    'work_side_heading' => 'Zijprojecten',
     'work_cta_headline' => 'Heb je een vergelijkbaar project?',
     'work_no_projects' => 'Nog geen case studies.',
     'own_product_label' => 'Eigen product',
+    'side_project_label' => 'Zijproject',
     'project_kind_label' => 'Soort',
     'project_cta_button_own' => 'Neem contact op →',
 

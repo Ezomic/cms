@@ -19,6 +19,7 @@ interface ProjectRow {
     year: string | null;
     published: boolean;
     featured: boolean;
+    side_project: boolean;
     tag_list: string[];
     views: number;
     image_url: string | null;
@@ -136,6 +137,7 @@ const destroy = (row: ProjectRow) => {
                                 >
                                 <Badge v-else variant="muted"><span class="size-1.5 rounded-full bg-current"></span> Draft</Badge>
                                 <Badge v-if="row.featured" variant="outline" class="ml-1">Featured</Badge>
+                                <Badge v-if="row.side_project" variant="outline" class="ml-1">Side project</Badge>
                             </TableCell>
                             <TableCell>
                                 <div class="flex justify-end gap-1">

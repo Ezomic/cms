@@ -155,7 +155,7 @@
             <figcaption>{{ $heroQuote->author_name }}{{ $heroQuote->author_role ? ', '.$heroQuote->author_role : '' }}{{ $heroQuote->company_name ? ' · '.$heroQuote->company_name : '' }}</figcaption>
           </figure>
         @else
-          @php $clientWork = $projects->reject(fn ($project) => $project->own_product)->take(3); @endphp
+          @php $clientWork = $projects->reject(fn ($project) => $project->own_product || ($project->side_project ?? false))->take(3); @endphp
           @if ($clientWork->isNotEmpty())
             <div class="hero-work">
               <div class="hero-work-label">{{ __('site.hero_client_work') }}</div>
