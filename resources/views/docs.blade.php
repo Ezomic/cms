@@ -153,7 +153,7 @@
     <p style="margin-top:28px;">{{ __('docs.s03_avoid') }}</p>
     @if ($projects->isNotEmpty())
       <div style="margin-top:44px;">
-        <div style="font-family:var(--mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:16px;">{{ __('docs.s03_recent_label') }}</div>
+        <div style="font-family:var(--mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:16px;">{{ __('docs.s03_projects_label') }}</div>
         <div class="project-list">
           @foreach ($projects as $project)
             <div class="project-row">

@@ -54,7 +54,7 @@ return [
     's03_headline' => 'Tech defaults',
     's03_lead' => 'These are my defaults. If your team already runs on something, or has strong preferences, we sort that out in the scoping call. I\'m not precious about the stack.',
     's03_avoid' => 'What I do avoid is anything that hides complexity or makes the code hard to hand off. A competent senior developer who has never seen the project should be able to read it and get to work.',
-    's03_recent_label' => 'Recent projects built with this stack',
+    's03_projects_label' => 'Projects built with this stack',
 
     // 04 Revisions
     's04_headline' => 'Revisions & feedback',

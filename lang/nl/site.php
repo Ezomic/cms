@@ -13,7 +13,7 @@ return [
 
     'hero_local_time' => 'lokale tijd, :city, NL',
     'hero_card_label' => 'Met wie je werkt',
-    'hero_client_work' => 'Recent klantwerk',
+    'hero_client_work' => 'Klantwerk',
     'testimonial_aria' => 'Referentie :number',
     'project_result_label' => 'Resultaat',
 
@@ -26,8 +26,8 @@ return [
     'stack_headline' => 'Eén ontwikkelaar, de volledige stack.',
     'stack_label' => 'Vaardigheden',
 
-    'work_label' => 'Case studies',
-    'work_headline' => 'Recente case studies.',
+    'work_label' => 'Werk',
+    'work_headline' => 'Case studies.',
 
     'process_label' => 'Hoe ik werk',
     'process_headline' => 'Vier stappen, geen verrassingen.',

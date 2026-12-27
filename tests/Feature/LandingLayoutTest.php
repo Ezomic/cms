@@ -57,8 +57,8 @@ class LandingLayoutTest extends TestCase
 
     public function test_the_copy_dates_were_bumped_for_this_change(): void
     {
-        $this->assertSame('2026-12-08', LandingController::COPY_UPDATED_AT);
-        $this->assertSame('2026-12-08', LandingController::REMOTE_COPY_UPDATED_AT);
+        $this->assertSame('2026-12-27', LandingController::COPY_UPDATED_AT);
+        $this->assertSame('2026-12-27', LandingController::REMOTE_COPY_UPDATED_AT);
         $this->assertSame('2026-12-08', LandingPages::COPY_UPDATED_AT);
     }
 }

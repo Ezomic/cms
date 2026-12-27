@@ -31,7 +31,7 @@ class HomeHeroTest extends TestCase
 
         $this->assertSame(1, substr_count($hero, 'btn pri'));
         $this->assertSame(1, substr_count($hero, 'btn sec'));
-        $this->assertStringContainsString('See recent work', $hero);
+        $this->assertStringContainsString('See the work', $hero);
         $this->assertStringNotContainsString(route('landing.enschede'), $hero);
         $this->assertStringNotContainsString(route('landing.remote'), $hero);
         $this->assertStringNotContainsString(route('cv'), $hero);
@@ -117,7 +117,7 @@ class HomeHeroTest extends TestCase
 
         $hero = $this->hero($this->get('/')->getContent() ?: '');
 
-        $this->assertStringContainsString('Recent client work', $hero);
+        $this->assertStringContainsString('Client work', $hero);
         $this->assertStringContainsString('href="'.route('project.show', 'client-one').'">Client One</a>', $hero);
         $this->assertStringContainsString('Client Three', $hero);
         $this->assertStringNotContainsString('Client Four', $hero);
@@ -132,7 +132,7 @@ class HomeHeroTest extends TestCase
         $hero = $this->hero($this->get('/')->getContent() ?: '');
 
         $this->assertStringContainsString('Shipped on time.', $hero);
-        $this->assertStringNotContainsString('Recent client work', $hero);
+        $this->assertStringNotContainsString('Client work', $hero);
     }
 
     public function test_the_dutch_client_work_label_is_dutch(): void
@@ -140,7 +140,7 @@ class HomeHeroTest extends TestCase
         Project::create(['name' => 'Client One', 'body' => '<p>x</p>', 'published' => true, 'sort_order' => 0]);
 
         $this->get('/');
-        $this->assertStringContainsString('Recent klantwerk', $this->hero($this->get('/nl')->getContent() ?: ''));
+        $this->assertStringContainsString('Klantwerk', $this->hero($this->get('/nl')->getContent() ?: ''));
     }
 
     public function test_a_home_cache_written_by_the_previous_release_is_not_read(): void

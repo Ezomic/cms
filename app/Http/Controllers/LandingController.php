@@ -18,9 +18,9 @@ class LandingController extends Controller
      * The landing copy lives in lang files, so no updated_at tracks it.
      * Bump this date whenever the copy or layout changes (sitemap lastmod).
      */
-    public const COPY_UPDATED_AT = '2026-12-08';
+    public const COPY_UPDATED_AT = '2026-12-27';
 
-    public const REMOTE_COPY_UPDATED_AT = '2026-12-08';
+    public const REMOTE_COPY_UPDATED_AT = '2026-12-27';
 
     public const PROOF_SLUGS = ['bluevi', 'data-exchange-portal', 'bioscape'];
 

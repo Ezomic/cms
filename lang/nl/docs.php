@@ -54,7 +54,7 @@ return [
     's03_headline' => 'Technische standaarden',
     's03_lead' => 'Dit zijn mijn standaarden. Als jouw team bestaande infrastructuur of sterke voorkeuren heeft, bespreken we dat in het scopegesprek, ik ben niet dogmatisch over de stack.',
     's03_avoid' => 'Ik vermijd frameworks en bibliotheken die verborgen complexiteit introduceren of de codebase moeilijk overdraagbaar maken. Alles wat ik schrijf moet leesbaar zijn voor een competente senior developer die het project nog nooit heeft gezien.',
-    's03_recent_label' => 'Recente projecten gebouwd met deze stack',
+    's03_projects_label' => 'Projecten gebouwd met deze stack',
 
     // 04 Revisies
     's04_headline' => 'Revisies & feedback',
