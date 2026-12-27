@@ -83,7 +83,7 @@
         <p class="sub">{{ __($lang.'.hero_lead') }}</p>
         <div class="hero-book">@include('partials.book-call', ['contactHref' => localized_route('home').'#contact'])</div>
         <div class="acts">
-          <a class="btn pri" href="{{ localized_route('home') }}#contact">{{ __($lang.'.hero_primary') }}</a>
+          <a data-cta="start_project" class="btn pri" href="{{ localized_route('home') }}#contact">{{ __($lang.'.hero_primary') }}</a>
           <a class="btn sec" href="{{ localized_route('work.index') }}">{{ __($lang.'.hero_secondary') }}</a>
         </div>
       </div>
@@ -169,8 +169,8 @@
       <p class="lead">{{ __($lang.'.cta_lead') }}</p>
     </div>
     <div class="acts">
-      <a class="btn pri" href="{{ localized_route('home') }}#contact">{{ __($lang.'.cta_primary') }}</a>
-      <a class="btn sec" href="{{ localized_route('cv') }}">{{ __('site.landing_cv') }}</a>
+      <a data-cta="get_in_touch" class="btn pri" href="{{ localized_route('home') }}#contact">{{ __($lang.'.cta_primary') }}</a>
+      <a data-cta="cv" class="btn sec" href="{{ localized_route('cv') }}">{{ __('site.landing_cv') }}</a>
     </div>
   </div>
 </section>

@@ -91,6 +91,7 @@ never fires on merge to `main`.
 | `GET /robots.txt` | `robots` | closure | Disallows `/admin` |
 | `POST /contact` | `contact.store` | `ContactController@store` | Throttled via `throttle:contact`; **inside** the locale group, so `/nl/contact` exists too (CMS-116) |
 | `POST /seen` | `page-views.store` | `PageViewController` | The script in the public layout reports a page view here (CMS-175). Registered once, without session, cookies or CSRF; `throttle:page-views` (30/min per IP). The counted path comes from the signed token the page was served with, never from the request |
+| `POST /seen/click` | `cta-clicks.store` | `CtaClickController` | A click on one of the five contact buttons, reported by the same script with the same token (CMS-176). Same middleware as `/seen`; `throttle:cta-clicks` |
 | `POST /webhooks/chronos/bookings` | `webhooks.chronos.bookings` | `ChronosBookingWebhookController` | Chronos pushes bookings and cancellations here (CMS-153). Registered once, with the `web` group removed (no session, cookies or CSRF), behind `VerifyChronosSignature` and then `throttle:chronos-webhook`, in that order: only signed requests count against the limit |
 
 Every route in the `$publicRoutes` closure is registered **twice**: unprefixed (English default) and
@@ -145,6 +146,7 @@ The admin group also carries `HandleInertiaRequests`; it is **not** in the globa
 | `ActivityLog` | (none) | Append-only; written by `LogsActivity` |
 | `PageView` | (none) | Append-only path + timestamp + `referrer_host`; written by `PageViewController` when a visitor's browser reports the view (CMS-175). Referrer is the **host only**, never a full URL, and own-domain referrals are stored as `direct` (CMS-115) |
 | `PageViewTotal` | (none) | Per-path lifetime totals rolled up from pruned `page_views` |
+| `CtaClick` | (none) | Append-only button + page path + timestamp for clicks on the contact buttons; `CtaClick::BUTTONS` is the list of counted buttons and their admin labels (CMS-176) |
 | `Setting` | (none) | One row per name for facts about the site's own data; not editable in the admin. Holds `page_views.people_only_since`, written by its migration (CMS-175); read with `Setting::moment()` |
 | `ContactSubmission` | (none) | Saved on every valid contact form submit; `read_at`, `replied_at` and an admin-only `note` (CMS-123) |
 | `Booking` | (none) | A copy of a Chronos booking, upserted by `uuid` from the webhook. `booked_at` is Chronos's `created_at`; `created_at` is when the CMS received it. `read_at` is the only CMS-owned column (CMS-153) |
@@ -173,6 +175,7 @@ The admin group also carries `HandleInertiaRequests`; it is **not** in the globa
 | `LandingController` | `enschede`, `remote`, and `page` (every page registered in `LandingPages`, view `landing/page.blade.php`, copy in `lang/{en,nl}/pages/{key}.php`) |
 | `SitemapController` | `__invoke` (XML sitemap) |
 | `PageViewController` | `__invoke`: checks the page's token, drops reports from declared crawlers, stores path and referrer host, returns 204 (422 for a token that is not ours) |
+| `CtaClickController` | `__invoke`: same token and crawler rules as `PageViewController`; stores the button and the page, 422 for an unknown button |
 | `ContactController` | `store`: validates, runs the bot checks, saves `ContactSubmission`, sends `ContactFormSubmitted` synchronously and queues `ContactAcknowledgement` to the sender |
 | `ChronosBookingWebhookController` | `__invoke`: validates with `StoreChronosBookingRequest` (422 as JSON, never a redirect), hands off to the `Bookings\RecordChronosBooking` action, returns 204 |
 
@@ -199,6 +202,7 @@ The admin group also carries `HandleInertiaRequests`; it is **not** in the globa
 - **`ServiceArea`**: the places (Enschede, Hengelo, Almelo, Twente, Netherlands) used as
   schema.org `areaServed` on the home Person offers and the landing page's ProfessionalService.
 - **`PageViewToken`**: signs a page's own path and the time into the token its report script posts back. Valid for a day; the endpoint counts the path in the token, so only pages this site served can be counted (CMS-175).
+- **`AutomatedTraffic`**: the user agent list of declared crawlers, HTTP clients, headless browsers and link-preview bots (CMS-107), shared by the page view and click endpoints.
 - **`ContactFormToken`**: signs a timestamp into the contact form and validates it on submit. The
   token must be at least a few seconds old and at most two hours old, so a script that fetches the
   page and posts straight back is rejected (CMS-125). **Any test that posts the contact form has to
@@ -331,7 +335,9 @@ enquiries. Then visits from search engines against the week before (`App\Support
 classifies the stored referrer host), the top 5 pages they landed on, and the top 5 other referring
 sites. A week that lies wholly after `page_views.people_only_since` gets a "Page views by people"
 section with the total and the top 5 pages; a week that started before it keeps the raw total as a
-footnote, because that total is mostly bots posing as browsers (CMS-175). A week with no views, no
+footnote, because that total is mostly bots posing as browsers (CMS-175). A "Contact buttons"
+section after the leads shows clicks per button against the week before and the five busiest
+button and page pairs, when there were any (CMS-176). A week with no views, no
 enquiries, no bookings and no unread enquiries sends nothing. A failure to queue is reported and the
 command still exits 0.
 
@@ -365,11 +371,14 @@ failure on a server you cannot SSH into is diagnosable with curl.
 `DashboardController::index()` provides content counts, a 30-day `PageView` sparkline (zero-filled),
 the all-time total (live `page_views` rows plus the `page_view_totals` rollup), and top-5 paths and
 referrers over the last 30 days. Those two rankings never reach back past
-`page_views.people_only_since`, and the dashboard names that date (CMS-175).
+`page_views.people_only_since`, and the dashboard names that date (CMS-175). A "Contact button
+clicks" card lists the five buttons with their clicks over the last 30 days and the pages they were
+clicked on most (CMS-176).
 
 **Retention**: `page-views:prune` (scheduled daily) rolls `page_view` rows older than `--days`
 (default 90, floored at 30 to protect the sparkline) into per-path `page_view_totals`, then deletes
-them, inside a transaction. Indexed on `created_at` and `path`.
+them, inside a transaction. Indexed on `created_at` and `path`. The same run deletes `cta_clicks`
+rows older than the cutoff; they are not rolled up.
 
 **Counting people, not requests** (CMS-175): a page request records nothing. Each counted page is
 rendered with `'pageViewToken' => PageViewToken::forRequest(request())`, and the script in
@@ -506,6 +515,11 @@ php artisan test --filter ProjectTest
     `'pageViewToken' => PageViewToken::forRequest(request())` to the view data and the path to
     `PageViewRecordingTest::publicPaths()`. Pages that should not be counted (draft previews, error
     pages) simply leave it out, and the layout then renders no report script (CMS-175).
+
+18. **A contact button is counted through its `data-cta` attribute**, whose value must be a key of
+    `CtaClick::BUTTONS` (`CtaClickTest` checks every marker in the views). The script only listens:
+    it never prevents the click or waits for the report. Buttons on pages without a page view token
+    (previews, error pages) are not counted (CMS-176).
 
 ## Tracker
 

@@ -18,6 +18,28 @@ Open the inbox
 </x-mail::button>
 @endif
 
+@if ($clicks !== [])
+## Contact buttons
+
+<x-mail::table>
+| Clicked | This week | Week before |
+| :--- | ----: | ----: |
+@foreach ($clicks as $row)
+| {{ $row['label'] }} | {{ number_format($row['clicks']) }} | {{ number_format($row['previous']) }} |
+@endforeach
+</x-mail::table>
+
+@if ($clickPages !== [])
+<x-mail::table>
+| Button | On page | Clicks |
+| :--- | :--- | ----: |
+@foreach ($clickPages as $row)
+| {{ $row['label'] }} | {{ $row['path'] }} | {{ number_format($row['clicks']) }} |
+@endforeach
+</x-mail::table>
+@endif
+@endif
+
 ## From search engines
 
 **{{ number_format($searchViews) }} {{ Str::plural('visit', $searchViews) }}**, against {{ number_format($previousSearchViews) }} the week before.

@@ -180,7 +180,8 @@
 @isset($pageViewToken)
 {{-- Page views are counted here, not on the server (CMS-175): once, when the
      page is actually on screen. No cookie, and only the referring address is
-     sent along, of which the server keeps the host. --}}
+     sent along, of which the server keeps the host. Clicks on the contact
+     buttons (data-cta) are reported the same way (CMS-176). --}}
 <script>
   (function(){
     if (navigator.webdriver || !window.fetch) return;
@@ -200,6 +201,22 @@
     }
     report();
     document.addEventListener('visibilitychange', report);
+
+    // Clicks on the contact buttons (CMS-176). Reported alongside the click,
+    // never in its way: nothing is prevented and nothing waits for an answer.
+    document.addEventListener('click', function(event){
+      var el = event.target && event.target.closest ? event.target.closest('[data-cta]') : null;
+      if (!el) return;
+      try {
+        fetch(@json(route('cta-clicks.store', [], false)), {
+          method: 'POST',
+          keepalive: true,
+          credentials: 'omit',
+          headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+          body: JSON.stringify({token: @json($pageViewToken), button: el.getAttribute('data-cta')})
+        }).catch(function(){});
+      } catch (e) {}
+    });
   })();
 </script>
 @endisset

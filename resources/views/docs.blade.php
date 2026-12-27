@@ -273,7 +273,7 @@
     <div style="margin-top:44px;padding-top:44px;border-top:1px solid var(--line);">
       <h3 style="font-size:1.4rem;margin-bottom:12px;">{{ __('docs.s11_ready_title') }}</h3>
       <p style="color:var(--muted);margin-bottom:22px;">{{ __('docs.s11_ready_lead') }}</p>
-      <a class="btn pri" href="{{ localized_route('home') }}#contact">{{ __('docs.s11_ready_cta') }}</a>
+      <a data-cta="get_in_touch" class="btn pri" href="{{ localized_route('home') }}#contact">{{ __('docs.s11_ready_cta') }}</a>
     </div>
   </div>
 </div>
