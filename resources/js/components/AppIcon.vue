@@ -51,11 +51,11 @@ function onLoad(event: Event): void {
 
 <template>
     <span
-        class="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-lg"
-        :class="showIcon ? 'bg-muted' : 'text-base font-semibold text-white'"
+        class="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg"
+        :class="showIcon ? 'bg-muted' : 'text-sm font-semibold text-white'"
         :style="showIcon ? {} : { backgroundColor: accent ?? '#6b7280' }"
     >
-        <img v-if="showIcon" :src="src!" alt="" class="size-full object-contain p-1.5" @error="onError" @load="onLoad" />
+        <img v-if="showIcon" :src="src!" alt="" class="size-full object-contain p-1" @error="onError" @load="onLoad" />
         <template v-else>{{ initials }}</template>
     </span>
 </template>
