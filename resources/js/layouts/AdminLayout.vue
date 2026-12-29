@@ -109,7 +109,7 @@ const isActive = (match: string) => (match === '/admin' ? url.value === '/admin'
                     <div class="truncate font-semibold">{{ shared.auth?.user?.name ?? 'Admin' }}</div>
                     <form method="POST" action="/admin/logout">
                         <input type="hidden" name="_token" :value="csrf()" />
-                        <button type="submit" class="text-muted-foreground/70 hover:text-foreground">Sign out</button>
+                        <button type="submit" class="text-muted-foreground/70 hover:text-foreground">Log out</button>
                     </form>
                 </div>
             </div>

@@ -21,7 +21,7 @@
       @endif
 
       <a href="{{ route('sso.redirect') }}" class="block w-full bg-indigo-600 text-white text-sm text-center rounded px-3 py-2 hover:bg-indigo-700 transition">
-        Sign in with Thijssensoftware
+        Log in with Thijssensoftware
       </a>
 
       <div class="flex items-center gap-3 text-xs text-stone-400">
@@ -31,7 +31,7 @@
       </div>
 
       <button type="button" id="passkey-login-btn" class="w-full border border-stone-300 text-stone-700 text-sm rounded px-3 py-2 hover:bg-stone-100 transition">
-        Sign in with passkey
+        Log in with passkey
       </button>
       <p id="passkey-unsupported" class="hidden text-xs text-stone-400 text-center">Your browser doesn't support passkeys. Use a login code instead.</p>
 
@@ -97,7 +97,7 @@
           const { redirect } = await loginRes.json();
           window.location = redirect || '{{ route('admin.dashboard') }}';
         } catch (error) {
-          errorEl.textContent = 'Passkey sign-in failed. Please try again or use a login code.';
+          errorEl.textContent = 'Logging in with your passkey failed. Please try again or use a login code.';
           errorEl.classList.remove('hidden');
         }
       });
