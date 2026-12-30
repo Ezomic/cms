@@ -45,7 +45,7 @@ const submit = () => (isEdit.value ? form.put(`/admin/users/${props.user!.id}`) 
                         <p v-if="form.errors.email" class="text-destructive mt-1 text-xs">{{ form.errors.email }}</p>
                     </div>
                     <p class="text-muted-foreground text-xs">
-                        No password: new admins sign in with an emailed one-time code, then register a passkey.
+                        No password: new admins log in with an emailed one-time code, then register a passkey.
                     </p>
                 </CardContent>
             </Card>

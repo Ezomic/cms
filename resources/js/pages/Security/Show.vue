@@ -65,7 +65,7 @@ const removePasskey = async (id: number) => {
     <AdminLayout title="Security">
         <div class="max-w-xl">
             <p class="text-muted-foreground mb-4 text-sm">
-                Sign in with a passkey instead of a password — fingerprint, face, or device PIN.
+                Log in with a passkey instead of a password — fingerprint, face, or device PIN.
             </p>
 
             <div v-if="error" class="border-destructive/30 bg-destructive/10 text-destructive mb-4 rounded-lg border px-4 py-2.5 text-sm">
@@ -103,7 +103,7 @@ const removePasskey = async (id: number) => {
                 </CardContent>
             </Card>
 
-            <p class="text-muted-foreground mt-4 text-xs">No passwords are stored. Sign in uses passkeys or a one-time email code.</p>
+            <p class="text-muted-foreground mt-4 text-xs">No passwords are stored. Logging in uses a passkey or a one-time email code.</p>
         </div>
     </AdminLayout>
 </template>

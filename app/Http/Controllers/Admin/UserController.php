@@ -49,7 +49,7 @@ class UserController extends Controller
             'email' => $request->string('email')->toString(),
         ]);
 
-        return redirect()->route('admin.users.index')->with('status', 'Admin user created. They can sign in with an emailed login code, then register a passkey.');
+        return redirect()->route('admin.users.index')->with('status', 'Admin user created. They can log in with an emailed login code, then register a passkey.');
     }
 
     public function edit(User $user): InertiaResponse
